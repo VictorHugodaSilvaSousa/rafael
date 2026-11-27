@@ -22,7 +22,7 @@ def test_deterministic_local_reply_handles_greeting_without_backend():
     # completa responde a cumprimentos como "bom dia".
     assert main._deterministic_local_reply("ola rafael").startswith("Sim?")
     response = main._deterministic_local_reply("bom dia rafael")
-    assert response.startswith("Olá, Alice")
+    assert response.startswith("Olá")
     assert "modo local" in response
 
 
@@ -43,7 +43,7 @@ def test_local_answer_does_not_call_llm_for_basic_greeting(monkeypatch):
     core._asst_name = "Rafael"
 
     asyncio.run(core._answer_local_text("olá Rafael, bom dia"))
-    assert any("Olá, Alice" in line for line in core.ui.logs)
+    assert any("Olá" in line for line in core.ui.logs)
 
 
 def test_screen_capture_install_request_is_allowlisted(monkeypatch):

@@ -22,6 +22,8 @@ Assistente pessoal **local-first** para Windows, com voz, tela, equipe de agente
 6. [Pesquisa com fontes confiáveis](#pesquisa-com-fontes-confiáveis)
 7. [Segurança e privacidade](#segurança-e-privacidade)
 8. [A interface (a ilha)](#a-interface-a-ilha)
+   - [Personalização e adaptação ao aparelho](#personalização-e-adaptação-ao-aparelho)
+   - [O Rafael no celular](#o-rafael-no-celular)
 9. [Instalação e primeiros passos](#instalação-e-primeiros-passos)
 10. [Configuração](#configuração)
 11. [Estrutura do repositório](#estrutura-do-repositório)
@@ -42,6 +44,8 @@ Assistente pessoal **local-first** para Windows, com voz, tela, equipe de agente
 | **Trabalhar sozinho** | objetivos de várias etapas em segundo plano, tarefas agendadas, gatilhos ("quando chegar arquivo novo em Downloads, resuma") |
 | **Estudar e planejar** | plano de estudos, flashcards com revisão espaçada, planejador diário, matriz de decisão |
 | **Programar** | escrever e revisar código, mentor de programação, criar sites e apps leves, criar jogos e mods |
+| **Agir no celular** | abrir apps, links, discador, alarme, mídia e volume no seu Android conectado por cabo (ADB), com aprovação |
+| **Ter a sua cara** | temas e cor de destaque, posição, tamanho e transparência da ilha; adapta-se sozinho a notebook ou desktop, bateria e tela |
 | **Ter uma equipe** | 9 agentes de IA com voz, rosto e memória próprios que dividem o trabalho |
 
 ## Como funciona
@@ -70,7 +74,7 @@ Assistente pessoal **local-first** para Windows, com voz, tela, equipe de agente
                               +--------------+--------------+
                                              v
                   +-------------+-------------+--------------+
-                  | 129         | Equipe de   | Autonomia:   |
+                  | 130         | Equipe de   | Autonomia:   |
                   | habilidades | 9 agentes   | objetivos,   |
                   | (ferramentas)|            | gatilhos...  |
                   +-------------+-------------+--------------+
@@ -84,7 +88,7 @@ Assistente pessoal **local-first** para Windows, com voz, tela, equipe de agente
 
 ## Habilidades
 
-São **129 ferramentas** em seis categorias. A lista completa, gerada do catálogo, está em [docs/habilidades.md](docs/habilidades.md). Um resumo:
+São **130 ferramentas** em seis categorias. A lista completa, gerada do catálogo, está em [docs/habilidades.md](docs/habilidades.md). Um resumo:
 
 | Categoria | O que cobre | Algumas habilidades |
 |---|---|---|
@@ -92,7 +96,7 @@ São **129 ferramentas** em seis categorias. A lista completa, gerada do catálo
 | **Programação, arquivos e dados** (13) | código, arquivos, planilhas, mentoria, GitHub | `code_helper`, `file_controller`, `project_organizer`, `dev_agent`, `app_builder`, `programming_mentor`, `github_research` |
 | **Mídia e jogos** (18) | imagens, vídeo, criação de jogos e mods, copiloto de jogo | `media_tools`, `game_development`, `minecraft_studio`, `game_buddy`, `youtube_video`, `show_image` |
 | **Produtividade e conhecimento** (30) | escrita, estudo, planejamento, memória, pesquisa, decisões | `escrever`, `study_coach`, `daily_planner`, `knowledge_vault`, `research_dossier`, `agent_memory`, `autonomous_goal`, `scheduled_task`, `rotinas`, `decision_matrix` |
-| **Sistema, segurança e automação** (48) | controle do PC, monitoramento, segurança defensiva, a equipe de IAs | `computer_control`, `screen_vision`, `desktop_control`, `system_status`, `security_guardian`, `power_control`, `pc_audio`, `ias_stark`, `chamar_agente` |
+| **Sistema, segurança e automação** (49) | controle do PC, monitoramento, segurança defensiva, a equipe de IAs | `computer_control`, `screen_vision`, `desktop_control`, `system_status`, `security_guardian`, `power_control`, `pc_audio`, `phone_control`, `ias_stark`, `chamar_agente` |
 | **Agentes e orquestração** (3) | planejar e executar tarefas compostas | `super_agent`, `agent_orchestrator`, `rafael_engine_v2` |
 
 Destaques de comportamento:
@@ -204,6 +208,16 @@ Uma "ilha" flutuante no topo da tela, no estilo Dynamic Island:
 
 Rostos próprios: coloque `assets/agents/<nome>.png` (por exemplo `jarvis.png`) para usar uma imagem sua no lugar do desenho.
 
+### Personalização e adaptação ao aparelho
+
+- **Adapta-se ao aparelho:** o Rafael vê se é notebook ou desktop, se está na tomada ou na bateria, a RAM, os núcleos e a tela, e escolhe um **modo de energia** (economia, normal, desempenho). Em economia ele consulta e anima menos, e desliga os trabalhadores de fundo; tirou o notebook da tomada, o modo muda sozinho em até 30 s. O tamanho da ilha acompanha a tela (compacta em 1366x768, maior em telas grandes).
+- **Personalizável:** 7 temas (Lima, Ciano HUD, Roxo, Rosa, Laranja, Claro, Alto contraste), cor de destaque à sua escolha, 6 posições para a ilha, tamanho (80% a 150%) e transparência. Muda ao vivo, pela página **Ajustes** ou por frases: "tema roxo", "ilha embaixo à direita", "ilha maior", "transparência 80%", "modo economia", "perfil do dispositivo".
+- Detalhes: [docs/personalizacao.md](docs/personalizacao.md).
+
+### O Rafael no celular
+
+A ferramenta `phone_control` age no **celular Android** ligado ao PC pelo ADB (Depuração USB): abre aplicativos (confirmando se ficaram na tela), links, discador e editor de SMS já preenchidos, alarmes, timers, mídia, volume, brilho e Wi-Fi. Tudo que muda o celular pede aprovação (ou use "libere o celular por 30 minutos"); ele **nunca** digita PIN, toca na tela, lê mensagens ou liga e envia SMS sozinho. Testado com um celular simulado, ainda não com um aparelho real. Como ligar e limites: [docs/celular.md](docs/celular.md).
+
 ## Instalação e primeiros passos
 
 **Requisitos:** Windows 10/11, Python 3.11 ou 3.12 (também testado em 3.14), microfone e caixas de som para a voz. Opcionais: chave da API do Gemini (voz em tempo real) e [Ollama](https://ollama.com/download) (IA local).
@@ -248,7 +262,7 @@ Tudo que consome recursos ou age sozinho nasce **desligado** e só liga por pedi
 
 ```
 rafael/
-├── legacy/v164/               o assistente (voz, ilha, agentes, 129 habilidades)
+├── legacy/v164/               o assistente (voz, ilha, agentes, 130 habilidades)
 │   ├── main.py                programa principal e laço do Gemini Live
 │   ├── ui.py, ui_island.py,   interface: janela, ilha, menu lateral, rostos
 │   │   ui_shell.py, ui_faces.py
@@ -281,6 +295,7 @@ Os testes não fazem chamadas de rede reais nem executam ações destrutivas: ch
 - **Windows em primeiro lugar.** Muitas habilidades usam APIs do Windows (controle de mídia, vozes, janelas). Parte do código herdado também roda em macOS e Linux, sem garantia.
 - A voz em tempo real depende do **Gemini Live** (internet e chave), e **no modo protegido a voz vai para o Google**; para voz 100% no PC use `local_only` (Ollama + Vosk). A sessão é renovada periodicamente pelo servidor e o Rafael reconecta sozinho.
 - A rede local do Windows (`127.0.0.1`) precisa estar saudável: sem ela o Python não inicia o motor assíncrono. O Rafael detecta e avisa.
+- O celular só é controlado por **Android com ADB** (cabo ou Wi-Fi); não há app do Rafael rodando dentro do celular ainda, e iPhone não é suportado.
 - Páginas com captcha ou login (Instagram, por exemplo) **não** são lidas: ele não contorna bloqueios.
 - Parte da documentação em `legacy/v164/docs` é histórica, de versões anteriores.
 

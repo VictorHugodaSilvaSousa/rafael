@@ -12,8 +12,10 @@ from typing import Callable
 
 from PyQt6.QtCore import QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter
-from PyQt6.QtWidgets import (QAbstractButton, QButtonGroup, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QMessageBox,
-                             QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget)
+from PyQt6.QtWidgets import (QAbstractButton, QButtonGroup, QColorDialog, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QMessageBox,
+                             QPushButton, QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget)
+
+from core import device_profile, theme
 
 ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = ROOT / "config" / "api_keys.json"
@@ -21,7 +23,9 @@ CONFIG_PATH = ROOT / "config" / "api_keys.json"
 BG, SIDE, CARD, LINE = "#0b0d0c", "#101312", "#161a18", "#232826"
 TEXT, DIM, LIME = "#eef2ee", "#8a948d", "#c6f432"
 
-QSS = f"""
+def build_qss() -> str:
+    """Folha de estilo do menu lateral e das páginas, com a paleta atual."""
+    return f"""
 QWidget#shell {{ background: {BG}; }}
 QFrame#side {{ background: {SIDE}; border-right: 1px solid {LINE}; }}
 QLabel {{ color: {TEXT}; background: transparent; font-family: 'Segoe UI'; }}
@@ -31,9 +35,9 @@ QLabel#section {{ color: {DIM}; font-size: 10px; letter-spacing: 2px; font-weigh
 QPushButton#nav {{ color: {DIM}; background: transparent; border: none; text-align: left; padding: 10px 14px;
                    border-radius: 10px; font: 600 13px 'Segoe UI'; }}
 QPushButton#nav:hover {{ color: {TEXT}; background: {CARD}; }}
-QPushButton#nav:checked {{ color: {BG}; background: {LIME}; }}
-QPushButton#cta {{ color: {BG}; background: {LIME}; border: none; border-radius: 14px; padding: 7px 16px; font: 700 12px 'Segoe UI'; }}
-QPushButton#cta:hover {{ background: #d8ff5a; }}
+QPushButton#nav:checked {{ color: {ON}; background: {LIME}; }}
+QPushButton#cta {{ color: {ON}; background: {LIME}; border: none; border-radius: 14px; padding: 7px 16px; font: 700 12px 'Segoe UI'; }}
+QPushButton#cta:hover {{ background: {LIME_HOVER}; }}
 QPushButton#ghost {{ color: {TEXT}; background: transparent; border: 1px solid {LINE}; border-radius: 14px; padding: 7px 16px;
                      font: 600 12px 'Segoe UI'; }}
 QPushButton#ghost:hover {{ border-color: {LIME}; color: {LIME}; }}
@@ -49,7 +53,26 @@ QScrollBar::handle:vertical {{ background: {LINE}; border-radius: 4px; min-heigh
 QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{ background: none; height: 0; width: 0; }}
 QScrollBar:horizontal {{ height: 0; }}
 QScrollArea#page,QScrollArea#page > QWidget, QWidget#pagebody {{ border: none; background: {BG}; }}
+QComboBox {{ background: {BG}; color: {TEXT}; border: 1px solid {LINE}; border-radius: 10px; padding: 5px 12px; min-width: 150px; font: 12px 'Segoe UI'; }}
+QComboBox:hover, QComboBox:focus {{ border-color: {LIME}; }}
+QComboBox::drop-down {{ border: none; width: 22px; }}
+QComboBox QAbstractItemView {{ background: {CARD}; color: {TEXT}; border: 1px solid {LINE}; selection-background-color: {LIME}; selection-color: {ON}; outline: none; }}
+QSlider::groove:horizontal {{ height: 4px; background: {LINE}; border-radius: 2px; }}
+QSlider::sub-page:horizontal {{ background: {LIME}; border-radius: 2px; }}
+QSlider::handle:horizontal {{ background: {LIME}; width: 14px; height: 14px; margin: -6px 0; border-radius: 7px; }}
 """
+
+
+def set_palette(pal: dict[str, str]) -> None:
+    """Troca as cores do menu lateral (vale para tudo que for desenhado depois)."""
+    global BG, SIDE, CARD, LINE, TEXT, DIM, LIME, ON, LIME_HOVER
+    BG, CARD, LINE, TEXT, DIM, LIME, ON = pal["bg"], pal["card"], pal["line"], pal["text"], pal["dim"], pal["accent"], pal["on_accent"]
+    SIDE = theme.mix(BG, CARD, 0.5)
+    LIME_HOVER = theme.mix(LIME, "#ffffff", 0.25)
+
+
+ON, LIME_HOVER = "#0b0d0c", "#d8ff5a"
+QSS = build_qss()
 
 
 class Toggle(QAbstractButton):
@@ -308,8 +331,10 @@ def set_wake_required(required: bool) -> bool:
 
 
 class SettingsPage(Page):
-    def __init__(self):
-        super().__init__("Ajustes", "Como o Rafael escuta e age. Mudanças de voz valem ao reiniciar.")
+    def __init__(self, on_prefs: Callable[[], None] | None = None):
+        super().__init__("Ajustes", "Como o Rafael escuta, age e aparece. Mudanças de voz valem ao reiniciar.")
+        self._on_prefs = on_prefs
+        self._build_look_cards()
         card, box = _card()
         box.addWidget(_label("VOZ", "section"))
         wake = (_read_config().get("wake_word") or {})
@@ -318,6 +343,112 @@ class SettingsPage(Page):
         box.addWidget(_row("Ouvir sem dizer «Rafael»", "Ligado: ele escuta direto. Desligado: só responde quando você o chama pelo nome (e logo depois da resposta, sem repetir).", self.free))
         self.col.addWidget(card)
         self.finish()
+
+
+def _build_look_cards(self: "SettingsPage") -> None:
+    prefs = theme.load()
+    card, box = _card()
+    box.addWidget(_label("APARÊNCIA", "section"))
+    self.preset = QComboBox()
+    for key, label in theme.PRESET_NAMES.items():
+        self.preset.addItem(label, key)
+    self.preset.setCurrentIndex(max(0, self.preset.findData(prefs["preset"])))
+    self.preset.currentIndexChanged.connect(lambda _=0: self._change({"preset": self.preset.currentData(), "accent": ""}))
+    box.addWidget(_row("Tema", "Cores da ilha e do menu. A HUD grande muda a cor de destaque junto.", self.preset))
+    pick = QPushButton("Escolher cor…")
+    pick.setObjectName("ghost")
+    pick.clicked.connect(self._pick_accent)
+    clear = QPushButton("Padrão do tema")
+    clear.setObjectName("ghost")
+    clear.clicked.connect(lambda: self._change({"accent": ""}))
+    buttons = QWidget()
+    line = QHBoxLayout(buttons)
+    line.setContentsMargins(0, 0, 0, 0)
+    line.addWidget(pick)
+    line.addWidget(clear)
+    box.addWidget(_row("Cor de destaque", "Qualquer cor: o texto sobre ela escolhe preto ou branco sozinho.", buttons))
+    self.col.addWidget(card)
+
+    card2, box2 = _card()
+    box2.addWidget(_label("ILHA", "section"))
+    self.position = QComboBox()
+    for key, label in theme.POSITION_NAMES.items():
+        self.position.addItem(label, key)
+    self.position.setCurrentIndex(max(0, self.position.findData(prefs["island"]["position"])))
+    self.position.currentIndexChanged.connect(lambda _=0: self._change({"island": {"position": self.position.currentData()}}))
+    box2.addWidget(_row("Posição", "Em qual canto da tela a ilha fica.", self.position))
+    self.scale = QSlider(Qt.Orientation.Horizontal)
+    self.scale.setRange(int(theme.SCALE_RANGE[0] * 100), int(theme.SCALE_RANGE[1] * 100))
+    self.scale.setValue(int(prefs["island"]["scale"] * 100))
+    self.scale.setFixedWidth(180)
+    self.scale.sliderReleased.connect(lambda: self._change({"island": {"scale": self.scale.value() / 100}}))
+    box2.addWidget(_row("Tamanho", "100% usa o tamanho sugerido para a sua tela (menor em tela pequena, maior em tela grande).", self.scale))
+    self.opacity = QSlider(Qt.Orientation.Horizontal)
+    self.opacity.setRange(int(theme.OPACITY_RANGE[0] * 100), int(theme.OPACITY_RANGE[1] * 100))
+    self.opacity.setValue(int(prefs["island"]["opacity"] * 100))
+    self.opacity.setFixedWidth(180)
+    self.opacity.sliderReleased.connect(lambda: self._change({"island": {"opacity": self.opacity.value() / 100}}))
+    box2.addWidget(_row("Transparência", "Quanto da ilha aparece (50% a 100%).", self.opacity))
+    self.col.addWidget(card2)
+
+    card3, box3 = _card()
+    box3.addWidget(_label("ENERGIA E APARELHO", "section"))
+    self.power = QComboBox()
+    for key, label in theme.POWER_NAMES.items():
+        self.power.addItem(label, key)
+    self.power.setCurrentIndex(max(0, self.power.findData(prefs["power_mode"])))
+    self.power.currentIndexChanged.connect(lambda _=0: self._change({"power_mode": self.power.currentData()}))
+    box3.addWidget(_row("Modo de energia", "Automático: economia no notebook na bateria ou com pouca RAM, desempenho na tomada.", self.power))
+    self.device_lbl = _label("", "dim")
+    box3.addWidget(self.device_lbl)
+    reset = QPushButton("Restaurar aparência padrão")
+    reset.setObjectName("ghost")
+    reset.clicked.connect(lambda: (theme.reset(), self._refresh_controls(), self._notify()))
+    box3.addWidget(reset)
+    self.col.addWidget(card3)
+    self._refresh_device_label()
+
+
+def _change(self: "SettingsPage", changes: dict) -> None:
+    theme.update(changes)
+    self._notify()
+    self._refresh_device_label()
+
+
+def _notify(self: "SettingsPage") -> None:
+    if self._on_prefs:
+        self._on_prefs()
+
+
+def _pick_accent(self: "SettingsPage") -> None:
+    chosen = QColorDialog.getColor(QColor(theme.palette()["accent"]), self, "Cor de destaque")
+    if chosen.isValid():
+        self._change({"accent": chosen.name()})
+
+
+def _refresh_controls(self: "SettingsPage") -> None:
+    prefs = theme.load()
+    for combo, value in ((self.preset, prefs["preset"]), (self.position, prefs["island"]["position"]), (self.power, prefs["power_mode"])):
+        combo.blockSignals(True)
+        combo.setCurrentIndex(max(0, combo.findData(value)))
+        combo.blockSignals(False)
+    self.scale.setValue(int(prefs["island"]["scale"] * 100))
+    self.opacity.setValue(int(prefs["island"]["opacity"] * 100))
+    self._refresh_device_label()
+
+
+def _refresh_device_label(self: "SettingsPage") -> None:
+    info = device_profile.detect()
+    prefs = theme.load()
+    self.device_lbl.setText(device_profile.describe(info, device_profile.power_mode(info, prefs["power_mode"]), prefs["power_mode"]))
+
+
+SettingsPage._build_look_cards = _build_look_cards
+SettingsPage._change = _change
+SettingsPage._notify = _notify
+SettingsPage._pick_accent = _pick_accent
+SettingsPage._refresh_controls = _refresh_controls
+SettingsPage._refresh_device_label = _refresh_device_label
 
 
 def parse_log(text: str, ai_name: str = "Rafael") -> tuple[str, str]:
@@ -637,10 +768,12 @@ class AppShell(QWidget):
     """Menu lateral + páginas. ``home`` é a tela atual do Rafael (página Início)."""
 
     def __init__(self, home: QWidget, name: str = "Rafael", on_home: Callable[[], None] | None = None,
-                 on_send: Callable[[str], None] | None = None):
+                 on_send: Callable[[str], None] | None = None, on_prefs: Callable[[], None] | None = None):
         super().__init__()
         self.setObjectName("shell")
-        self.setStyleSheet(QSS)
+        self._external_prefs = on_prefs
+        set_palette(theme.palette())
+        self.setStyleSheet(build_qss())
         outer = QHBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
@@ -667,7 +800,7 @@ class AppShell(QWidget):
         self._on_home = on_home
         self.chat = ChatPage(on_send, name)
         entries = [("⌂  Início", None), ("💬  Chat", self.chat), ("🗂  Arquivos", FilesPage()), ("▤  Tarefas", TasksPage()),
-                   ("☰  Equipe", TeamPage()), ("▣  Meu PC", PCPage()), ("⚙  Ajustes", SettingsPage())]
+                   ("☰  Equipe", TeamPage()), ("▣  Meu PC", PCPage()), ("⚙  Ajustes", SettingsPage(self._prefs_changed))]
         for index, (label, page) in enumerate(entries):
             if page is not None:
                 self.stack.addWidget(page)
@@ -688,6 +821,19 @@ class AppShell(QWidget):
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._tick)
         self._timer.start(3000)
+
+    def restyle(self) -> None:
+        """Aplica a paleta atual (depois de mudar o tema)."""
+        set_palette(theme.palette())
+        self.setStyleSheet(build_qss())
+        for widget in self.findChildren(Toggle):
+            widget.update()
+        self.update()
+
+    def _prefs_changed(self) -> None:
+        self.restyle()
+        if self._external_prefs:
+            self._external_prefs()
 
     def show_page(self, index: int) -> None:
         self.stack.setCurrentIndex(index)

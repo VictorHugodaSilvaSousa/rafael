@@ -10,6 +10,8 @@ import threading
 import time
 from typing import Callable
 
+from core import device_profile, theme
+
 from PyQt6.QtCore import QRectF, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPixmap
 from PyQt6.QtWidgets import (QApplication, QFileDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QPushButton,
@@ -45,25 +47,42 @@ WEEK = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
 MONTH = ("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
 STATES = {"SPEAKING": "falando", "LISTENING": "ouvindo", "THINKING": "pensando", "PROCESSING": "pensando", "IDLE": "pronto"}
 
-QSS = f"""
+def set_palette(pal: dict[str, str]) -> None:
+    """Troca as cores usadas pela ilha (e por tudo que ela desenha depois)."""
+    global BG, CARD, LINE, TEXT, DIM, LIME, ON
+    BG, CARD, LINE, TEXT, DIM, LIME, ON = pal["bg"], pal["card"], pal["line"], pal["text"], pal["dim"], pal["accent"], pal["on_accent"]
+
+
+ON = "#0b0d0c"
+
+
+def build_qss(scale: float = 1.0) -> str:
+    """Folha de estilo da ilha com as cores atuais; ``scale`` aumenta ou diminui fontes, bordas e botões."""
+    def s(n: float) -> int:
+        return max(1, round(n * scale))
+
+    return f"""
 QLabel {{ color: {TEXT}; background: transparent; font-family: 'Segoe UI'; }}
-QLabel#dim {{ color: {DIM}; font-size: 11px; }}
-QPushButton#tab {{ color: {DIM}; background: transparent; border: none; padding: 4px 10px; border-radius: 11px; font: 600 11px 'Segoe UI'; }}
+QLabel#dim {{ color: {DIM}; font-size: {s(11)}px; }}
+QPushButton#tab {{ color: {DIM}; background: transparent; border: none; padding: {s(4)}px {s(10)}px; border-radius: {s(11)}px; font: 600 {s(11)}px 'Segoe UI'; }}
 QPushButton#tab:hover {{ color: {TEXT}; }}
-QPushButton#tab:checked {{ color: {BG}; background: {LIME}; }}
-QPushButton#act {{ color: {TEXT}; background: {CARD}; border: 1px solid {LINE}; border-radius: 10px; padding: 6px 4px; font: 600 11px 'Segoe UI'; }}
+QPushButton#tab:checked {{ color: {ON}; background: {LIME}; }}
+QPushButton#act {{ color: {TEXT}; background: {CARD}; border: 1px solid {LINE}; border-radius: {s(10)}px; padding: {s(6)}px {s(4)}px; font: 600 {s(11)}px 'Segoe UI'; }}
 QPushButton#act:hover {{ border-color: {LIME}; color: {LIME}; }}
-QPushButton#ctl {{ color: {TEXT}; background: {CARD}; border: none; border-radius: 17px; min-width: 34px; max-width: 34px; min-height: 34px;
-                   max-height: 34px; font-size: 15px; }}
-QPushButton#ctl:hover {{ background: {LIME}; color: {BG}; }}
-QPushButton#main {{ color: {BG}; background: {TEXT}; border: none; border-radius: 21px; min-width: 42px; max-width: 42px; min-height: 42px;
-                    max-height: 42px; font-size: 18px; }}
-QPushButton#main:hover {{ background: {LIME}; }}
-QLineEdit {{ background: {CARD}; color: {TEXT}; border: 1px solid {LINE}; border-radius: 12px; padding: 6px 10px; font: 12px 'Segoe UI'; }}
+QPushButton#ctl {{ color: {TEXT}; background: {CARD}; border: none; border-radius: {s(17)}px; min-width: {s(34)}px; max-width: {s(34)}px; min-height: {s(34)}px;
+                   max-height: {s(34)}px; font-size: {s(15)}px; }}
+QPushButton#ctl:hover {{ background: {LIME}; color: {ON}; }}
+QPushButton#main {{ color: {BG}; background: {TEXT}; border: none; border-radius: {s(21)}px; min-width: {s(42)}px; max-width: {s(42)}px; min-height: {s(42)}px;
+                    max-height: {s(42)}px; font-size: {s(18)}px; }}
+QPushButton#main:hover {{ background: {LIME}; color: {ON}; }}
+QLineEdit {{ background: {CARD}; color: {TEXT}; border: 1px solid {LINE}; border-radius: {s(12)}px; padding: {s(6)}px {s(10)}px; font: {s(12)}px 'Segoe UI'; }}
 QLineEdit:focus {{ border-color: {LIME}; }}
-QProgressBar {{ background: {CARD}; border: none; border-radius: 2px; max-height: 4px; min-height: 4px; }}
+QProgressBar {{ background: {CARD}; border: none; border-radius: 2px; max-height: {s(4)}px; min-height: {s(4)}px; }}
 QProgressBar::chunk {{ background: {TEXT}; border-radius: 2px; }}
 """
+
+
+QSS = build_qss()
 
 
 def date_text(now: time.struct_time | None = None) -> str:
@@ -89,8 +108,15 @@ class Island(QWidget):
                  on_stop: Callable[[], None] | None = None, on_open_panel: Callable[[], None] | None = None,
                  on_toggle_mute: Callable[[], None] | None = None, on_quit: Callable[[], None] | None = None,
                  on_files: Callable[[list], None] | None = None, pick_folder: Callable[[], str] | None = None,
-                 list_goals: Callable[[], list] | None = None, cancel_goal: Callable[[str], bool] | None = None):
+                 list_goals: Callable[[], list] | None = None, cancel_goal: Callable[[str], bool] | None = None,
+                 device_info: dict | None = None):
         super().__init__()
+        self._prefs = theme.load()  # tema, posição, tamanho, transparência e modo de energia (memory/personalizacao.json)
+        self._device = device_info if device_info is not None else self._read_device()
+        self._scale = 1.0
+        self._closed, self._open = CLOSED, OPEN
+        self._tuning = device_profile.tuning("normal", self._device)
+        self.on_tuning: Callable[[device_profile.Tuning], None] | None = None  # quem quiser saber quando o modo de energia mudar
         self._name, self._on_send = name, on_send
         self._reader = media_reader
         self._hooks = {"stop": on_stop, "panel": on_open_panel, "mute": on_toggle_mute, "quit": on_quit}
@@ -110,8 +136,6 @@ class Island(QWidget):
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint | Qt.WindowType.Tool)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self.setStyleSheet(QSS)
-
         root = QVBoxLayout(self)
         root.setContentsMargins(18, 8, 18, 8)
         root.setSpacing(4)
@@ -162,8 +186,12 @@ class Island(QWidget):
         self._poll_timer = QTimer(self)
         self._poll_timer.timeout.connect(self._poll)
         self._poll_timer.start(4000)
+        self._power = device_profile.PowerWatcher(self._read_and_keep_device, lambda: self._prefs["power_mode"])
+        self._power_timer = QTimer(self)  # tirou da tomada? bateria baixa? o modo de energia acompanha
+        self._power_timer.timeout.connect(self._power_tick)
+        self._power_timer.start(30000)
         self._tray = self._make_tray()
-        self._apply_size()
+        self.apply_prefs()
         self._tick()
         QTimer.singleShot(300, self._safe_poll)
 
@@ -540,14 +568,75 @@ class Island(QWidget):
         if self._expanded:
             self._auto_close.start(AUTO_CLOSE_MS)
 
+    # ----- personalização e adaptação ao aparelho
+    def _read_device(self) -> dict:
+        screen = QApplication.primaryScreen()
+        size = None
+        if screen is not None:
+            geometry, ratio = screen.geometry(), float(screen.devicePixelRatio())
+            size = (round(geometry.width() * ratio), round(geometry.height() * ratio), ratio)
+        return device_profile.detect(size)
+
+    def _read_and_keep_device(self) -> dict:
+        self._device = self._read_device()
+        return self._device
+
+    def _power_tick(self) -> None:
+        if self._power.step() is not None:
+            self.apply_prefs()
+
+    def apply_prefs(self, prefs: dict | None = None, device: dict | None = None) -> None:
+        """Aplica tema, posição, tamanho, transparência e modo de energia. Chamado ao abrir, ao mudar um ajuste e quando a energia muda."""
+        self._prefs = theme.validate(prefs) if prefs is not None else theme.load()
+        if device is not None:
+            self._device = device
+        set_palette(theme.palette(self._prefs))
+        mode = device_profile.power_mode(self._device, self._prefs["power_mode"])
+        self._tuning = device_profile.tuning(mode, self._device)
+        chosen = self._prefs["island"]["scale"]
+        self._scale = chosen if abs(chosen - 1.0) > 0.01 else self._tuning.island_scale  # o que você escolheu vale mais que o sugerido
+        self._closed = (round(CLOSED[0] * self._scale), round(CLOSED[1] * self._scale))
+        self._open = (round(OPEN[0] * self._scale), round(OPEN[1] * self._scale))
+        self.setStyleSheet(build_qss(self._scale))
+        self._restyle()
+        self.setWindowOpacity(self._prefs["island"]["opacity"])
+        poll = getattr(self, "_poll_timer", None)
+        if poll is not None:
+            poll.setInterval(self._tuning.media_poll_ms)
+        self._apply_size()
+        if self.on_tuning is not None:
+            self.on_tuning(self._tuning)
+
+    def _restyle(self) -> None:
+        """Fontes e estilos que não vêm da folha geral (criados em código)."""
+        s = self._scale
+        self.pill.setFont(QFont("Segoe UI", max(7, round(10 * s)), QFont.Weight.DemiBold))
+        self.clock_lbl.setFont(QFont("Segoe UI", max(12, round(30 * s)), QFont.Weight.Bold))
+        self.title_lbl.setFont(QFont("Segoe UI", max(9, round(15 * s)), QFont.Weight.Bold))
+        self.state_lbl.setStyleSheet(f"color: {LIME}; font: 600 {max(8, round(12 * s))}px 'Segoe UI';")
+        self.status_lbl.setStyleSheet(f"color: #f5b942; font: {max(8, round(10 * s))}px 'Segoe UI';")
+        self.team_lbl.setStyleSheet(f"font-size: {max(8, round(11 * s))}px;")
+        self.goal_list.setStyleSheet(f"QListWidget {{ background: transparent; color: {TEXT}; border: none; font: {max(8, round(11 * s))}px 'Segoe UI'; }}"
+                                     f"QListWidget::item {{ padding: 3px 4px; border-radius: 6px; }}"
+                                     f"QListWidget::item:selected {{ background: {CARD}; color: {LIME}; }}")
+        for label in self.pages.widget(TAB_TEAM).findChildren(QLabel):
+            if label.objectName() == "dim":
+                label.setStyleSheet(f"font-size: {max(7, round(9 * s))}px;")
+        size = max(36, round(54 * s))
+        for face in self.faces.values():
+            face._size = size
+            face.setFixedSize(size, size)
+        self.update()
+
     def _apply_size(self) -> None:
-        w, h = OPEN if self._expanded else CLOSED
+        w, h = self._open if self._expanded else self._closed
         self.body.setVisible(self._expanded)
         self.setFixedSize(w, h)
         screen = QApplication.primaryScreen()
         if screen is not None:
             geo = screen.availableGeometry()
-            self.move(geo.x() + (geo.width() - w) // 2, geo.y() + 8)
+            x, y = theme.island_origin(self._prefs["island"]["position"], (geo.x(), geo.y(), geo.width(), geo.height()), (w, h))
+            self.move(x, y)
         self.update()
 
     def mousePressEvent(self, event) -> None:

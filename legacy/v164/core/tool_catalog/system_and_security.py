@@ -806,4 +806,5 @@ TOOL_DECLARATIONS = [
     __import__('actions.ias_stark', fromlist=['DECLARATION']).DECLARATION,
     __import__('actions.ias_stark', fromlist=['CALL_DECLARATION']).CALL_DECLARATION,
     __import__('actions.mente', fromlist=['DECLARATION']).DECLARATION,
+    __import__('actions.phone_control', fromlist=['DECLARATION']).DECLARATION,
 ]

@@ -981,6 +981,8 @@ async def _execute_tool_impl(self, fc) -> types.FunctionResponse:
             result = await loop.run_in_executor(None, lambda: rotinas(parameters=args, player=self.ui))
         elif name == "mente":
             result = await loop.run_in_executor(None, lambda: mente(parameters=args, player=self.ui))
+        elif name == "phone_control":
+            result = await loop.run_in_executor(None, lambda: phone_control(parameters=args, player=self.ui))
         elif name == "escrever":
             result = await loop.run_in_executor(None, lambda: escrever(parameters=args, player=self.ui))
         elif name == "chamar_agente":

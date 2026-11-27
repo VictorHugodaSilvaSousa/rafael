@@ -50,6 +50,14 @@ def _isolated_config(monkeypatch: pytest.MonkeyPatch,
 _SNAPSHOT: dict[str, Path] = {}
 
 
+@pytest.fixture(autouse=True)
+def _isolated_personalization(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Tema, posição da ilha e modo de energia dos testes ficam numa pasta temporária (nunca os ajustes reais da pessoa)."""
+    from core import theme
+
+    monkeypatch.setattr(theme, "PREFS_PATH", tmp_path / "personalizacao.json")
+
+
 def pytest_sessionstart(session: pytest.Session) -> None:
     """Foto de memory/, config/ e knowledge/ ANTES da coleta (que já importa os módulos).
 

@@ -137,6 +137,7 @@ TOOL_DOMAINS = {
     'chamar_agente': 'system_and_security',
     'escrever': 'productivity_and_knowledge',
     'mente': 'system_and_security',
+    'phone_control': 'system_and_security',
     'rotinas': 'productivity_and_knowledge',
     'leisure_hub': 'media_and_games',
     'manage_monitor': 'system_and_security',

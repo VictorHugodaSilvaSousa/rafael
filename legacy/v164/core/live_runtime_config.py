@@ -108,6 +108,7 @@ ias_stark = _lazy_action("actions.ias_stark", "ias_stark")
 chamar_agente = _lazy_action("actions.ias_stark", "chamar_agente")
 escrever = _lazy_action("actions.escrever", "escrever")
 mente = _lazy_action("actions.mente", "mente")
+phone_control = _lazy_action("actions.phone_control", "phone_control")
 rotinas = _lazy_action("actions.rotinas", "rotinas")
 leisure_hub = _lazy_action("actions.leisure_hub", "leisure_hub")
 game_updater = _lazy_action("actions.game_updater", "game_updater")
@@ -929,6 +930,7 @@ __all__ = [
     'chamar_agente',
     'escrever',
     'mente',
+    'phone_control',
     'rotinas',
     'leisure_hub',
     'game_updater',

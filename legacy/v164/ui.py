@@ -2110,6 +2110,12 @@ class MainWindow(QMainWindow):
         _ui_color = (_cfg.get("ui_color") or "").strip()
         if _ui_color and _ui_color.lower() != DEFAULT_UI_COLOR:
             apply_ui_accent(_ui_color)
+        from core import theme as _theme
+
+        _look = _theme.load()
+        if _look["preset"] != "lima" or _look["accent"]:  # só muda a HUD se você escolheu um tema ou uma cor em Ajustes
+            apply_ui_accent(_theme.palette(_look)["accent"])
+        self._prefs_listeners: list = []  # quem precisa saber quando o tema muda (a ilha, por exemplo)
 
         self.setWindowTitle(f"{_display} — MARK XLIX")
         self.setMinimumSize(_MIN_W, _MIN_H)
@@ -2235,7 +2241,8 @@ class MainWindow(QMainWindow):
             if self.on_text_command:
                 threading.Thread(target=self.on_text_command, args=(text,), daemon=True).start()
 
-        self._shell = AppShell(home, self._assistant_name, on_home=lambda: self._input.setFocus(), on_send=_chat_send)
+        self._shell = AppShell(home, self._assistant_name, on_home=lambda: self._input.setFocus(), on_send=_chat_send,
+                               on_prefs=self._apply_prefs)
         self._log_sig.connect(self._shell.on_log)
         root.addWidget(self._shell, stretch=1)
         root.addWidget(self._build_footer())
@@ -3029,6 +3036,19 @@ class MainWindow(QMainWindow):
         else:
             self._proc_lbl.setText(f"PROC  {self._proc_count_cache}")
 
+
+    def _apply_prefs(self) -> None:
+        """Mudou tema ou ajuste em Ajustes (ou por frase): a HUD acompanha a cor e os ouvintes (ilha) se refazem."""
+        from core import theme as _theme
+
+        look = _theme.load()
+        if look["preset"] != "lima" or look["accent"]:
+            apply_ui_accent(_theme.palette(look)["accent"])
+        for listener in list(self._prefs_listeners):
+            try:
+                listener()
+            except RuntimeError:  # janela já destruída
+                pass
 
     def _build_header(self) -> QWidget:
         w = QWidget()
@@ -4833,6 +4853,13 @@ class _RootShim:
 
 
 class JarvisUI:
+    on_tuning = None  # o main registra aqui o que fazer quando o modo de energia muda
+
+    def apply_prefs(self) -> None:
+        """Reaplica tema e ajustes (HUD, menu lateral e ilha) depois de uma mudança por frase."""
+        self._win._shell.restyle()
+        self._win._apply_prefs()
+
     def __init__(self, face_path: str, size=None):
         self._app = QApplication.instance() or QApplication(sys.argv)
         self._app.setStyle("Fusion")
@@ -4874,6 +4901,8 @@ class JarvisUI:
             list_goals=lambda: getattr(self, "on_goals", lambda: [])(),
             cancel_goal=lambda gid: getattr(self, "on_cancel_goal", lambda _g: False)(gid),
         )
+        win._prefs_listeners.append(self._island.apply_prefs)
+        self._island.on_tuning = lambda tuning: (self.on_tuning or (lambda _t: None))(tuning)  # modo de energia mudou: o main ajusta os vigias
         win._log_sig.connect(self._island.on_log)
         win._state_sig.connect(self._island.on_state)
         self._island.show()

@@ -41,9 +41,9 @@ def test_island_expands_switches_tabs_and_shows_music(monkeypatch):
     sent, keys = [], []
     monkeypatch.setattr("core.media_keys.press", lambda a, sender=None: keys.append(a) or {"ok": True})
     island = ui_island.Island("Rafael", on_send=sent.append, media_reader=fake())
-    assert island.width() == ui_island.CLOSED[0] and not island.body.isVisibleTo(island)
+    assert island.width() == island._closed[0] and not island.body.isVisibleTo(island)
     island.set_expanded(True)
-    assert island.width() == ui_island.OPEN[0]
+    assert island.width() == island._open[0]
     island._set_media(now_playing.current(fake()))
     island.show_tab(1)
     assert island.title_lbl.text() == "Golden Hour" and island.pages.currentIndex() == 1 and island.progress.value() > 0
@@ -55,7 +55,7 @@ def test_island_expands_switches_tabs_and_shows_music(monkeypatch):
     island.on_state("listening")
     assert keys == ["playpause"] and sent == ["toca algo"] and "tocando" in island.reply_lbl.text() and "ouvindo" in island.state_lbl.text()
     island.set_expanded(False)
-    assert island.height() == ui_island.CLOSED[1]
+    assert island.height() == island._closed[1]
     island._set_media({})
     assert island.title_lbl.text() == "Nada tocando"
 
@@ -100,7 +100,7 @@ def test_double_click_closes_but_the_opening_click_does_not():
     assert island._expanded
     island._opened_at -= 5  # aberta há tempo
     island.mouseDoubleClickEvent(_mouse(QEvent.Type.MouseButtonDblClick))
-    assert not island._expanded and island.height() == ui_island.CLOSED[1]
+    assert not island._expanded and island.height() == island._closed[1]
     island.set_expanded(True)
     from PyQt6.QtCore import Qt
 

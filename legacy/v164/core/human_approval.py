@@ -56,6 +56,9 @@ ALWAYS_ASK: dict[str, frozenset[str] | None] = {
     "rotinas": frozenset({"add", "remove"}),
     # Princípio e modo viram instrução permanente do Rafael; o modelo de cada agente muda quem raciocina.
     "mente": frozenset({"set_mode", "add", "remove", "set_model", "adopt"}),
+    # Mexer no celular da pessoa: tudo que muda o aparelho pergunta (ler status e listar aparelhos é livre). "Libere o celular por N minutos"
+    # cobre as ações sem dado (abrir, mídia, volume...), nunca o print da tela.
+    "phone_control": frozenset({"open_app", "open_url", "dial", "sms", "alarm", "timer", "key", "media", "volume", "brightness", "wifi", "screenshot"}),
 }
 
 # Depois de aprovar, a ferramenta segue liberada por um tempo curto (uma sequência de
@@ -212,7 +215,9 @@ def _privacy_lines(name: str, args: dict[str, Any]) -> list[str]:
         return ["", "  ATENÇÃO: o conteúdo deste arquivo será enviado ao Google (Gemini) para análise."]
     if name == "screen_process" and str(args.get("angle", "")).lower() == "camera":
         return ["", "  ATENÇÃO: a imagem da sua câmera será enviada ao Google (Gemini)."]
-    if name in {"send_message", "conversation_delegate"}:
+    if name == "phone_control" and str(args.get("action", "")).lower() == "screenshot":
+        return ["", "  ATENÇÃO: vai guardar um print da tela do celular no PC (só no PC, nunca vai para a nuvem)."]
+    if name in {"send_message", "conversation_delegate", "phone_control"}:
         from core import privacy
 
         text = " ".join(str(args.get(key) or "") for key in ("message_text", "text", "body", "content"))
@@ -359,6 +364,12 @@ def gate_tool_call(
     if task_grants.folder_allows(name, args):
         _audit(name, action, reason, "folder_grant")
         return GateDecision(allowed=True, args=args)
+    if name == "phone_control":
+        from core import phone
+
+        if phone.grant_allows(args):
+            _audit(name, action, reason, "phone_grant")
+            return GateDecision(allowed=True, args=args)
 
     if ask is None:
         _audit(name, action, reason, "no_ui")

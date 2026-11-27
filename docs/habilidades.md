@@ -1,8 +1,8 @@
 # Habilidades do Rafael
 
-**129 habilidades** em 6 categorias.
+**130 habilidades** em 6 categorias.
 
-Lista gerada a partir do catálogo de ferramentas (`legacy/v164/core/tool_catalog/`). Cada habilidade é uma ferramenta que o modelo pode pedir; **quem decide se ela roda é o código do Rafael**: ferramentas sensíveis passam pela aprovação humana (veja o README).
+Lista gerada a partir do catálogo de ferramentas (`legacy/v164/core/tool_catalog/`) por `scripts/gerar_habilidades.py`. Cada habilidade é uma ferramenta que o modelo pode pedir; **quem decide se ela roda é o código do Rafael**: ferramentas sensíveis passam pela aprovação humana (veja o README).
 
 ## Agentes e orquestração (3)
 
@@ -120,9 +120,9 @@ Escrita, estudo, planejamento, memória, pesquisa profunda e decisões.
 | `study_coach` | Tutor de estudos local, com planos, materiais catalogados, flashcards, revisão espaçada, quiz adaptativo e debate socrático. |
 | `work_toolkit` | Kit de trabalho offline. |
 
-## Sistema, segurança e automação do PC (48)
+## Sistema, segurança e automação (49)
 
-Controle do computador, monitoramento, segurança defensiva e a equipe de IAs.
+Controle do computador, celular Android, monitoramento, segurança defensiva e a equipe de IAs.
 
 | Habilidade | O que faz |
 |---|---|
@@ -152,6 +152,7 @@ Controle do computador, monitoramento, segurança defensiva e a equipe de IAs.
 | `mobile_handoff` | Sincroniza o estado contextual entre Android e desktop por canal WebSocket autenticado. |
 | `pc_audio` | Ouve o que está tocando no PC (vídeo, chamada, música) e transcreve offline. |
 | `performance_profile` | Shows the automatically selected performance profile, local CPU/RAM snapshot, and conservative runtime limits. |
+| `phone_control` | Age no celular Android conectado ao PC (adb): devices, status (bateria, tela), open_app (app = nome ou pacote; confirma se abriu), find_app, open_url (url), dial (number:... |
 | `plugin_loader` | Carregador proativo leve. |
 | `plugin_manager` | Lista plugins locais declarativos, informa plugins quebrados sem interromper Rafael e altera o estado persistente somente com confirmação. |
 | `power_control` | Consulta, agenda ou cancela desligamento/reinicialização local. |

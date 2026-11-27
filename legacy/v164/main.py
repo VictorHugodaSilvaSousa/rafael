@@ -65,7 +65,9 @@ def _ensure_gemini():
 # constantes/funções/bindings como nomes soltos do módulo, exatamente como
 # antes da extração — nada muda do ponto de vista da classe.
 from core.live_runtime_config import *  # noqa: F401,F403
+from core import device_profile as _device
 from core import privacy as _privacy
+from core import theme as _theme
 
 
 def _wake_required() -> bool:
@@ -134,6 +136,7 @@ class JarvisLive:
         self.ui.on_stop           = self.stop_everything
         self.ui.on_goals          = self._goals_snapshot
         self.ui.on_cancel_goal    = self._cancel_goal
+        self.ui.on_tuning         = self._apply_tuning
         try:
             self.ui.connect_file_selected(self._on_local_file_selected)
         except Exception:
@@ -283,7 +286,9 @@ class JarvisLive:
     async def _answer_local_text(self, text: str) -> None:
         """Answer typed commands locally, using a configured LLM when available."""
         if (self._handle_permission_command(text) or self._handle_folder_grant(text) or self._handle_trigger_command(text)
-                or self._handle_privacy_command(text)):
+                or self._handle_privacy_command(text)
+                or self._handle_personalization_command(text)
+                or self._handle_phone_grant(text)):
             return
         if self._try_resume_command(text):
             return
@@ -743,6 +748,68 @@ class JarvisLive:
             self._speak_short(f"Modo {_privacy.mode()}. Hoje foi para a nuvem: {today}. Pastas que você protegeu: {len(extra)}.")
         return True
 
+    def _handle_phone_grant(self, text: str) -> bool:
+        """"libere o celular por 30 minutos": o Rafael abre apps, mídia e volume no celular sem perguntar a cada vez (print da tela sempre pergunta)."""
+        from core import phone
+
+        parsed = phone.parse_grant(text)
+        if parsed is None:
+            return False
+        kind, minutes = parsed
+        if kind == "revoke":
+            phone.revoke()
+            self._speak_short("Celular bloqueado de novo: volto a pedir aprovação.")
+        else:
+            seconds = phone.grant(minutes)
+            self._speak_short(f"Celular liberado por {int(seconds // 60)} minutos: abro apps, mídia e volume sem perguntar. Print da tela e o resto continuam pedindo.")
+        return True
+
+    def _current_tuning(self):
+        """Ritmos para o modo de energia de agora (aparelho + o que o usuário fixou em Ajustes)."""
+        prefs = _theme.load()
+        info = _device.detect()
+        return _device.tuning(_device.power_mode(info, prefs["power_mode"]), info)
+
+    def _apply_tuning(self, tuning) -> None:
+        """O modo de energia mudou (tirou da tomada, bateria baixa, ou você fixou um modo): vigias e HUD acompanham."""
+        for watcher in (getattr(self, "_meeting", None), getattr(self, "_trigger_watch", None)):
+            if watcher is not None and hasattr(watcher, "_interval"):
+                watcher._interval = max(20.0, tuning.watcher_interval_s) if watcher is getattr(self, "_trigger_watch", None) else tuning.watcher_interval_s
+        win = getattr(self.ui, "_win", None)
+        try:
+            win._metric_tmr.setInterval(tuning.metric_interval_ms)
+            win.hud._tmr.setInterval(tuning.animation_interval_ms)
+        except (AttributeError, RuntimeError):
+            pass  # HUD ainda não existe ou foi fechada
+        if getattr(self, "_last_power_mode", None) not in (None, tuning.mode):
+            names = {"eco": "economia", "normal": "normal", "turbo": "desempenho"}
+            self.ui.write_log(f"SYS: modo de energia {names.get(tuning.mode, tuning.mode)}.")
+        self._last_power_mode = tuning.mode
+
+    def _handle_personalization_command(self, text: str) -> bool:
+        """"tema roxo", "ilha embaixo", "ilha maior", "transparência 80%", "modo economia": só frases da pessoa, nunca do modelo."""
+        parsed = _theme.parse_command(text)
+        if parsed is None:
+            return False
+        kind, value = parsed
+        if kind == "status":
+            prefs = _theme.load()
+            info = _device.detect()
+            self._speak_short(_device.describe(info, _device.power_mode(info, prefs["power_mode"]), prefs["power_mode"]))
+            return True
+        prefs = _theme.apply_command(kind, value)
+        getattr(self.ui, "apply_prefs", lambda: None)()
+        island = prefs["island"]
+        message = {
+            "preset": f"Tema {_theme.PRESET_NAMES[prefs['preset']]}.", "accent": "Cor de destaque trocada.",
+            "position": f"Ilha: {_theme.POSITION_NAMES[island['position']].lower()}.",
+            "scale": f"Tamanho da ilha: {int(island['scale'] * 100)}%.", "scale_step": f"Tamanho da ilha: {int(island['scale'] * 100)}%.",
+            "opacity": f"Transparência da ilha: {int(island['opacity'] * 100)}%.",
+            "power": f"Modo de energia: {_theme.POWER_NAMES[prefs['power_mode']].lower()}.", "reset": "Aparência restaurada ao padrão.",
+        }[kind]
+        self._speak_short(message)
+        return True
+
     def _handle_mind_command(self, text: str) -> bool:
         """"modo profundo", "princípio: ...", "melhore sua forma de pensar": vêm da pessoa (texto ou voz local), não do modelo."""
         from core.mind import evidence_from_memory, mind, parse_mind_command
@@ -794,7 +861,9 @@ class JarvisLive:
         if not text:
             return
         if (self._handle_permission_command(text) or self._handle_folder_grant(text) or self._handle_trigger_command(text)
-                or self._handle_privacy_command(text)):
+                or self._handle_privacy_command(text)
+                or self._handle_personalization_command(text)
+                or self._handle_phone_grant(text)):
             return
         if self._handle_mind_command(text):
             return
@@ -3379,7 +3448,7 @@ class JarvisLive:
                     workspace.ensure()
                 except OSError:
                     pass
-                self._trigger_watch = TriggerWatcher(self._trigger_store(), self._on_trigger)
+                self._trigger_watch = TriggerWatcher(self._trigger_store(), self._on_trigger, interval=max(20.0, self._current_tuning().watcher_interval_s))
                 self._trigger_watch.start()
             if getattr(self, "_meeting", None) is None:  # reunião começou: pausa a música sozinho (desligue em config: meeting.enabled)
                 from core.meeting_context import default_watcher
@@ -3387,6 +3456,7 @@ class JarvisLive:
                 self._meeting = default_watcher(_load_runtime_config(), on_change=lambda on: self.ui.write_log(
                     "SYS: reunião detectada, música pausada." if on else "SYS: reunião acabou."))
                 if self._meeting is not None:
+                    self._meeting._interval = self._current_tuning().watcher_interval_s  # notebook na bateria olha menos vezes
                     self._meeting.start()
             from actions.ias_stark import set_orchestra_launcher
 

@@ -156,7 +156,7 @@ def test_island_media_buttons_and_faces(monkeypatch):
     assert calls == ["seek_back", "prev", "playpause", "stop", "next", "seek_fwd"]
     buttons = {b.text() for b in island.pages.widget(1).findChildren(ui_island.QPushButton)}
     assert {"⏪", "⏮", "⏯", "⏹", "⏭", "⏩"} <= buttons
-    assert island.faces["JARVIS"].width() == 54
+    assert island.faces["JARVIS"].width() == max(36, round(54 * island._scale))  # o rosto acompanha a escala da ilha
 
 
 def test_island_shows_what_the_microphone_heard():

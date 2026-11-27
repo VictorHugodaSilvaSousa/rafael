@@ -30,9 +30,10 @@ FetchText = Callable[[str], str]
 
 
 def default_fetch_html(url: str, max_bytes: int = 1_200_000) -> str:
+    from core import privacy
     from core.deep_research import is_public_url
 
-    if not is_public_url(url):
+    if not is_public_url(url) or privacy.url_block_reason(url):
         return ""
     try:
         import requests

@@ -16,6 +16,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterable
 
+from core import privacy
+
 _MAX_FILES = 800
 _MAX_HASH_BYTES = 64 * 1024 * 1024
 _MAX_BACKUP_BYTES = 512 * 1024 * 1024
@@ -37,7 +39,7 @@ def _root(path_value: Any) -> Path | None:
         resolved = path.resolve()
     except OSError:
         return None
-    if not resolved.exists() or not resolved.is_dir() or resolved == resolved.anchor:
+    if not resolved.exists() or not resolved.is_dir() or resolved == resolved.anchor or privacy.blocked_path(resolved):
         return None
     return resolved
 
@@ -46,7 +48,8 @@ def _iter_files(root: Path, limit: int = _MAX_FILES) -> Iterable[Path]:
     count = 0
     try:
         for current, dirs, names in os.walk(root, topdown=True, followlinks=False):
-            dirs[:] = [name for name in dirs if name not in _SKIP_DIRS and not (Path(current) / name).is_symlink()]
+            dirs[:] = [name for name in dirs if name not in _SKIP_DIRS and not (Path(current) / name).is_symlink()
+                       and not privacy.blocked_path(Path(current) / name, fast=True)]
             for name in names:
                 candidate = Path(current) / name
                 if candidate.is_symlink():
@@ -93,6 +96,8 @@ def _safe_name(name: str) -> str:
 
 def _excluded(path: Path) -> bool:
     lowered = path.name.lower()
+    if privacy.blocked_path(path, fast=True):
+        return True
     return path.name in _SECRET_NAMES or lowered.endswith((".key", ".pem", ".p12", ".pfx")) or any(part in _SECRET_NAMES for part in path.parts)
 
 

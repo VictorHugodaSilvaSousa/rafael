@@ -12,6 +12,8 @@ import json
 import threading
 from typing import Any, Awaitable, Callable
 
+from core import privacy
+
 MAX_TURNS = 10
 MAX_OUTPUT_TOKENS = 700
 MAX_TOOL_STEPS = 5
@@ -63,7 +65,14 @@ def fast_http_options():
                              retry_options=types.HttpRetryOptions(attempts=2, initial_delay=0.5, max_delay=2.0))
 
 
+def _scoped(function, **kwargs):
+    """Chamada ao Gemini marcada como "chat": o guarda do SDK não mascara de novo (o chat já mascara o que precisa)."""
+    with privacy.chat_scope():
+        return function(**kwargs)
+
+
 def _short(result: Any) -> Any:
+    result = privacy.protect_result(result)
     text = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False, default=str)
     return text if len(text) <= MAX_TOOL_RESULT_CHARS else text[:MAX_TOOL_RESULT_CHARS] + "… (cortado)"
 
@@ -103,6 +112,7 @@ class GeminiTextChat:
                 context = str(self._context_fn() or "").strip()
             except (OSError, RuntimeError, ValueError) as exc:
                 context = f"(contexto indisponível: {type(exc).__name__})"
+            context = privacy.for_cloud_local(context)  # memória e notas do PC chegam mascaradas à nuvem
             if context:
                 system += "\n\n<dados>\n" + context + "\n</dados>"
         kwargs: dict[str, Any] = {"system_instruction": system, "max_output_tokens": MAX_OUTPUT_TOKENS}
@@ -119,9 +129,10 @@ class GeminiTextChat:
 
     def answer(self, text: str) -> str:
         """Só conversa (sem ferramentas)."""
+        text = privacy.for_cloud_user(text)
         contents = [*self.history[-MAX_TURNS * 2:], {"role": "user", "parts": [{"text": text}]}]
-        response = self._get_client().models.generate_content(model=self._model, contents=contents,
-                                                              config=self._config())
+        response = _scoped(self._get_client().models.generate_content, model=self._model, contents=contents,
+                           config=self._config())
         reply = str(getattr(response, "text", "") or "").strip()
         if reply:
             self._remember(text, reply)
@@ -131,11 +142,12 @@ class GeminiTextChat:
         """Conversa e pede ferramentas; cada uma passa pelo router. Laço limitado."""
         if not (self._declarations and self._run_tool):
             return {"text": await asyncio.to_thread(self.answer, text), "tools": []}
+        text = privacy.for_cloud_user(text)
         contents: list[Any] = [*self.history[-MAX_TURNS * 2:], {"role": "user", "parts": [{"text": text}]}]
         used: list[str] = []
         client, config = self._get_client(), self._config()
         for _ in range(self._max_steps):
-            response = await asyncio.to_thread(client.models.generate_content, model=self._model,
+            response = await asyncio.to_thread(_scoped, client.models.generate_content, model=self._model,
                                                contents=contents, config=config)
             calls = list(getattr(response, "function_calls", None) or [])
             if not calls:

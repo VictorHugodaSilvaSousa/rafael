@@ -149,16 +149,43 @@ A pesquisa profunda (`web_search mode=research`) não só junta resultados:
 
 ## Segurança e privacidade
 
-- **Local-first.** Dá para rodar 100% no PC (Ollama, Vosk, voz do Windows). Nada com cara de segredo (chaves, senhas, tokens) é enviado a um modelo ou à nuvem (`contains_secret`).
-- **Segredos no cofre do Windows.** A chave do Gemini é movida do arquivo de configuração para o Gerenciador de Credenciais.
-- **Aprovação humana.** Ferramentas sensíveis sempre perguntam. Liberações por tempo ("libere o controle do PC por 30 minutos") só nascem de uma frase **sua**, nunca do modelo, e nunca cobrem apagar, desligar, reiniciar, encerrar processo ou enviar mensagem.
-- **Autoconserto com freio.** O Grande Sábio só altera `core/*.py` e `actions/*.py`, no máximo 40 linhas por remendo, sem padrões perigosos, com backup, testes completos e desfazer automático.
-- **Defesas contra injeção.** Texto de páginas, arquivos e notas entra no prompt marcado como dado. Contas e sites com cara de golpe são sinalizados.
+O foco é que **as informações de quem usa o PC (o dono e a família) não saiam por causa do Rafael**. As proteções são código, não pedidos ao modelo de IA. Detalhes, limites e como conferir: [docs/privacidade.md](docs/privacidade.md) e [SECURITY.md](SECURITY.md).
+
+**Três modos de privacidade** (`"privacy": {"mode": "..."}` no config, ou digite "modo privacidade ..."; o modelo não consegue mudar o modo):
+
+| Modo | O que acontece |
+|---|---|
+| `local_only` | **Nada vai para a nuvem.** Gemini bloqueado no código (voz, texto, tela, arquivos); só Ollama, Vosk e a voz do Windows. |
+| `protected` (padrão) | A nuvem só recebe dado do PC **mascarado** (CPF, CNPJ, cartão, e-mail, telefone, endereço, senhas...). A voz vai para o Google. |
+| `open` | Sem proteção, por escolha explícita. |
+
+**Barreiras que valem para todas as ferramentas** (rodam antes de qualquer uma):
+
+- **Pastas protegidas:** pasta de outro usuário do Windows, perfis de navegador, credenciais do Windows, WhatsApp/Telegram/Signal, e-mail local, chaves SSH, `.env`, cofres de senha e arquivos de senha nunca são lidos. Você pode proteger mais: "proteja a pasta X".
+- **Janelas sensíveis:** com banco, mensageiro, e-mail, gerenciador de senhas ou página de login na frente, a tela não é lida.
+- **Endereços que levam dados:** URL com senha, texto longo ou codificado, CPF ou e-mail dentro, ou da rede local é barrada (é assim que uma página mal-intencionada tenta fazer o assistente vazar informação).
+- **Travas intocáveis:** nenhuma ferramenta lê ou reescreve a configuração, os arquivos de privacidade nem os módulos de segurança.
+- **Guarda único no SDK do Gemini:** toda chamada à nuvem, de qualquer ferramenta, é bloqueada (modo local), mascarada e registrada em um só lugar.
+- **Registro do que saiu:** `memory/egress_audit.jsonl` guarda só tipo, tamanho e hora, nunca o conteúdo. Pergunte "o que saiu do PC hoje?".
+
+**Aprovação humana** para tudo que age no mundo real:
+
+- Ferramentas sensíveis (enviar mensagem, digitar e clicar, preencher formulários, apagar, desligar, criar tarefas agendadas) sempre perguntam, e o diálogo avisa quando uma mensagem carrega dado pessoal. Enviar **arquivo ou foto da câmera** ao Google também sempre pergunta, dizendo qual arquivo.
+- Liberações por tempo ("libere o controle do PC por 30 minutos") ou por pasta só nascem de uma frase **sua**, nunca do modelo, e nunca cobrem apagar, desligar, reiniciar, encerrar processo ou enviar mensagem.
+
+**Outros princípios:**
+
+- **Local-first e sem telemetria.** Dá para rodar 100% no PC. O código não envia estatísticas a ninguém.
+- **Segredos no cofre do Windows.** A chave do Gemini sai do arquivo de configuração e vai para o Gerenciador de Credenciais. Nada com cara de segredo é enviado a um modelo da nuvem.
+- **Servidores locais fechados.** O painel escuta só em `127.0.0.1` (rede local só por opção, com chave e criptografia); a ponte do celular só aceita IP privado com token.
+- **Autoconserto com freio.** O Grande Sábio só altera `core/*.py` e `actions/*.py`, no máximo 40 linhas por remendo, sem padrões perigosos, com backup, testes completos e desfazer automático, e **só aplica com a sua aprovação**.
 - **Quarentena, não exclusão.** A faxina move arquivos para uma pasta de quarentena; nada é apagado automaticamente.
 - **Auditoria.** Toda decisão de aprovação é gravada em `memory/approval_audit.jsonl`.
-- Dados pessoais gerados em uso (`memory/`, `config/api_keys.json`) estão no `.gitignore` e **nunca devem ser versionados**.
+- Dados gerados em uso (`memory/`, `config/api_keys.json`) estão no `.gitignore` e **nunca devem ser versionados**.
 
-Para o modelo de ameaça completo do núcleo reescrito, veja [docs/security.md](docs/security.md).
+**Para quem divide o PC com a família:** use uma conta do Windows para cada pessoa (o Rafael tem as permissões de quem o abriu) e, para a maior garantia, o modo `local_only`.
+
+Para o modelo de ameaça do núcleo reescrito, veja [docs/security.md](docs/security.md).
 
 ## A interface (a ilha)
 
@@ -252,7 +279,7 @@ Os testes não fazem chamadas de rede reais nem executam ações destrutivas: ch
 ## Limitações conhecidas
 
 - **Windows em primeiro lugar.** Muitas habilidades usam APIs do Windows (controle de mídia, vozes, janelas). Parte do código herdado também roda em macOS e Linux, sem garantia.
-- A voz em tempo real depende do **Gemini Live** (internet e chave); a sessão é renovada periodicamente pelo servidor e o Rafael reconecta sozinho.
+- A voz em tempo real depende do **Gemini Live** (internet e chave), e **no modo protegido a voz vai para o Google**; para voz 100% no PC use `local_only` (Ollama + Vosk). A sessão é renovada periodicamente pelo servidor e o Rafael reconecta sozinho.
 - A rede local do Windows (`127.0.0.1`) precisa estar saudável: sem ela o Python não inicia o motor assíncrono. O Rafael detecta e avisa.
 - Páginas com captcha ou login (Instagram, por exemplo) **não** são lidas: ele não contorna bloqueios.
 - Parte da documentação em `legacy/v164/docs` é histórica, de versões anteriores.

@@ -65,6 +65,7 @@ def _ensure_gemini():
 # constantes/funções/bindings como nomes soltos do módulo, exatamente como
 # antes da extração — nada muda do ponto de vista da classe.
 from core.live_runtime_config import *  # noqa: F401,F403
+from core import privacy as _privacy
 
 
 def _wake_required() -> bool:
@@ -237,6 +238,7 @@ class JarvisLive:
         session = self.session
         if session is None:
             raise RuntimeError("sessão Live indisponível")
+        text = _privacy.for_cloud_user(text)  # texto digitado a caminho do Google: segredos e documentos (CPF, CNPJ, cartão) mascarados
         model = (getattr(self, "_active_live_model", None) or _get_live_model()).removeprefix("models/").casefold()
         _started = time.monotonic()
         if model.startswith("gemini-3.1"):
@@ -280,7 +282,8 @@ class JarvisLive:
 
     async def _answer_local_text(self, text: str) -> None:
         """Answer typed commands locally, using a configured LLM when available."""
-        if self._handle_permission_command(text) or self._handle_folder_grant(text) or self._handle_trigger_command(text):
+        if (self._handle_permission_command(text) or self._handle_folder_grant(text) or self._handle_trigger_command(text)
+                or self._handle_privacy_command(text)):
             return
         if self._try_resume_command(text):
             return
@@ -716,6 +719,30 @@ class JarvisLive:
         self.ui.write_log(f"SYS: gatilho: arquivo novo {path.name} em {path.parent.name}.")
         asyncio.run_coroutine_threadsafe(self._async_start_goal(goal_for(rule, path), "gatilho", 2), loop)
 
+    def _handle_privacy_command(self, text: str) -> bool:
+        """"proteja a pasta X", "modo privacidade somente local", "o que saiu do PC hoje": só frases da pessoa, nunca do modelo."""
+        parsed = _privacy.parse_privacy_command(text)
+        if parsed is None:
+            return False
+        kind, arg = parsed
+        if kind == "protect":
+            saved = _privacy.add_protected_path(arg)
+            self._speak_short(f"Pasta protegida: {saved}. O Rafael não lê nem envia nada de lá." if saved else "Não achei essa pasta.")
+        elif kind == "unprotect":
+            self._speak_short("Proteção removida dessa pasta." if _privacy.remove_protected_path(arg) else "Essa pasta não estava na sua lista.")
+        elif kind == "mode":
+            _privacy.set_mode(arg)
+            names = {"local_only": "somente local: nada vai para a nuvem (a voz usa o Ollama e o Vosk; reinicie para valer na voz)",
+                     "protected": "protegido: dados do PC mascarados e pastas sensíveis bloqueadas",
+                     "open": "aberto: SEM proteção, por sua escolha"}
+            self._speak_short(f"Modo de privacidade {names[arg]}.")
+        else:
+            sent = _privacy.egress_summary()
+            today = ", ".join(f"{kind}: {count}" for kind, count in sent.items()) or "nada"
+            extra = _privacy._read_json(_privacy.SETTINGS_PATH).get("protected_paths", [])
+            self._speak_short(f"Modo {_privacy.mode()}. Hoje foi para a nuvem: {today}. Pastas que você protegeu: {len(extra)}.")
+        return True
+
     def _handle_mind_command(self, text: str) -> bool:
         """"modo profundo", "princípio: ...", "melhore sua forma de pensar": vêm da pessoa (texto ou voz local), não do modelo."""
         from core.mind import evidence_from_memory, mind, parse_mind_command
@@ -766,7 +793,8 @@ class JarvisLive:
         text = str(text or "").strip()
         if not text:
             return
-        if self._handle_permission_command(text) or self._handle_folder_grant(text) or self._handle_trigger_command(text):
+        if (self._handle_permission_command(text) or self._handle_folder_grant(text) or self._handle_trigger_command(text)
+                or self._handle_privacy_command(text)):
             return
         if self._handle_mind_command(text):
             return
@@ -1292,7 +1320,7 @@ class JarvisLive:
             _user_name = "Usuário"
 
         memory     = load_memory()
-        mem_str    = format_memory_for_prompt(memory)
+        mem_str    = _privacy.for_cloud_local(format_memory_for_prompt(memory))  # memória do PC chega mascarada à nuvem
         sys_prompt = _load_system_prompt()
 
         now      = datetime.now()
@@ -1605,7 +1633,7 @@ class JarvisLive:
         run_tool = recording_runner(router_tool_runner(self))  # cada ferramenta usada vira uma etapa salva (retomar sem repetir)
 
         def context() -> str:
-            return context_block() + workspace.context_line()
+            return _privacy.for_cloud_local(context_block() + workspace.context_line())
 
         def local_brain():
             if not local_llm_reachable():
@@ -1617,7 +1645,7 @@ class JarvisLive:
                               context_fn=context, extra_system=AGENT_PROMPT, max_steps=self.AGENT_MAX_STEPS)
 
         api_key = _get_api_key()
-        if api_key:
+        if api_key and _privacy.cloud_allowed():  # modo só local: nunca usa o Gemini
             from core.brain_fallback import FallbackBrain
             from core.gemini_text import GeminiTextChat
             from core.model_config import get_text_model
@@ -3786,6 +3814,7 @@ def main():
         print("[Secrets] chave movida para o Gerenciador de Credenciais do Windows.")
     elif migrated["failed"]:
         print("[Secrets] cofre indisponível; a chave continua no config/api_keys.json.")
+    _privacy.install_cloud_guard()  # toda chamada à nuvem passa pelo guarda de privacidade
     ui = JarvisUI("face.png")
     if background and not ui.start_background():
         print("[Segundo plano] configuração inicial pendente: abrindo a janela normal.")
@@ -3793,6 +3822,9 @@ def main():
     def runner():
         ui.wait_for_api_key()
         from core.net_health import SHORT, TOAST, loopback_ok
+
+        ui.write_log("SYS: privacidade: modo " + {"local_only": "SOMENTE LOCAL (nada vai para a nuvem)", "protected": "PROTEGIDO (dados do PC "
+                     "mascarados; pastas sensíveis bloqueadas)", "open": "ABERTO (sem proteção)"}[_privacy.mode()] + ".")
 
         if not loopback_ok():  # sem isto o asyncio trava ao iniciar e o Rafael fica mudo sem explicar
             ui.write_log("ERR: " + SHORT)

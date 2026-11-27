@@ -613,7 +613,9 @@ def parse_goal_command(text: str) -> str:
 
 def _local_brain_selected() -> bool:
     """``"brain": "ollama"`` (ou "local") troca o Gemini Live pelo cérebro local."""
-    return str(_load_runtime_config().get("brain", "")).strip().lower() in {"ollama", "local"}
+    from core import privacy
+
+    return privacy.mode() == "local_only" or str(_load_runtime_config().get("brain", "")).strip().lower() in {"ollama", "local"}
 
 
 def _local_backend_configured() -> bool:

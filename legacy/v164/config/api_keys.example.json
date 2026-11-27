@@ -133,5 +133,6 @@
     "fast_voice_prefix_ms": 30,
     "fast_voice_max_output_tokens": 8192,
     "github_token": "",
-    "wake_word": {"enabled": true, "required": false, "word": "rafael", "language": "pt", "awake_seconds": 25, "min_confidence": 0.65}
+    "wake_word": {"enabled": true, "required": false, "word": "rafael", "language": "pt", "awake_seconds": 25, "min_confidence": 0.65},
+    "privacy": {"mode": "protected", "protected_paths": []}
 }

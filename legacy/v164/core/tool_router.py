@@ -47,7 +47,13 @@ async def _execute_tool_impl(self, fc) -> types.FunctionResponse:
 
     args = dict(fc.args or {})
 
-    print(f"[JARVIS] 🔧 {name}  {args}")
+    from core import privacy
+
+    print(f"[JARVIS] 🔧 {name}  {privacy.redact(args)}")  # o log local também não guarda dado pessoal
+    blocked, args = privacy.guard_tool_call(name, args)  # pastas protegidas, janelas sensíveis, URLs que levam dados
+    if blocked:
+        self.ui.write_log(f"SYS: {name} bloqueado pela privacidade.")
+        return types.FunctionResponse(id=fc.id, name=name, response={"result": {"ok": False, "message": blocked}})
     self.ui.set_state("THINKING")
 
     # confirmed=true vindo do modelo não é consentimento: a pessoa aprova na tela.
@@ -1196,8 +1202,8 @@ async def _execute_tool_impl(self, fc) -> types.FunctionResponse:
         except Exception:  # noqa: BLE001
             pass
 
-    print(f"[JARVIS] 📤 {name} → {str(result)[:80]}")
+    print(f"[JARVIS] 📤 {name} → {privacy.redact(str(result)[:80])}")
     return types.FunctionResponse(
         id=fc.id, name=name,
-        response={"result": result}
+        response={"result": privacy.protect_result(result)}  # dados do PC chegam mascarados a um modelo da nuvem
     )

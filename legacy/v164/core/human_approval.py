@@ -33,6 +33,10 @@ _TRUTHY_TEXT = {"true", "1", "yes", "y", "sim", "s", "confirm", "confirmed", "co
 # None = qualquer ação; conjunto = só essas ações.
 ALWAYS_ASK: dict[str, frozenset[str] | None] = {
     "send_message": None,
+    # Digitar e preencher formulários numa página é dar dados a um site: uma página mal-intencionada pode induzir o modelo a fazer isso.
+    "browser_control": frozenset({"fill_form", "type", "smart_type"}),
+    # Enviar resposta em nome da pessoa (e ligar o modo que responde sozinho) sempre passa pela aprovação dela.
+    "conversation_delegate": frozenset({"send", "start"}),
     "computer_control": frozenset({
         "type", "smart_type", "click", "double_click", "right_click", "drag",
         "hotkey", "press", "paste", "clear_field", "screen_click", "user_data",
@@ -162,6 +166,11 @@ def _needs_approval(name: str, args: dict[str, Any]) -> str:
 
         if is_apply_request(args):
             return "always"
+    from core import privacy
+
+    if privacy.mode() == "protected":  # conteúdo de arquivo ou imagem da câmera vai para o Google: a pessoa decide a cada vez
+        if name == "file_processor" or (name == "screen_process" and str(args.get("angle", "")).lower() == "camera"):
+            return "always"
     return ""
 
 
@@ -197,6 +206,22 @@ def _sabio_lines(name: str, args: dict[str, Any]) -> list[str]:
             "  O Grande Sábio faz backup, roda os testes e desfaz sozinho se algo falhar."]
 
 
+def _privacy_lines(name: str, args: dict[str, Any]) -> list[str]:
+    """Avisos de privacidade no diálogo: o que vai para a nuvem e que dados pessoais a mensagem carrega."""
+    if name == "file_processor":
+        return ["", "  ATENÇÃO: o conteúdo deste arquivo será enviado ao Google (Gemini) para análise."]
+    if name == "screen_process" and str(args.get("angle", "")).lower() == "camera":
+        return ["", "  ATENÇÃO: a imagem da sua câmera será enviada ao Google (Gemini)."]
+    if name in {"send_message", "conversation_delegate"}:
+        from core import privacy
+
+        text = " ".join(str(args.get(key) or "") for key in ("message_text", "text", "body", "content"))
+        found = privacy.scan(text)
+        if found:
+            return ["", "  ATENÇÃO: a mensagem contém dado pessoal (" + ", ".join(found) + "). Confira antes de aprovar."]
+    return []
+
+
 def describe_call(name: str, args: dict[str, Any]) -> str:
     """Texto do diálogo: o que será feito, sem expor segredos."""
     lines = [f"O Rafael quer executar: {name}"]
@@ -208,6 +233,7 @@ def describe_call(name: str, args: dict[str, Any]) -> str:
         else:
             lines.append(f"  {key}: {_short(args[key])}")
     lines.extend(_sabio_lines(name, args))
+    lines.extend(_privacy_lines(name, args))
     lines.append("")
     lines.append("Aprovar só se foi você quem pediu isso agora.")
     return "\n".join(lines)

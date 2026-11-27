@@ -4,6 +4,8 @@ import platform
 from pathlib import Path
 from datetime import datetime
 
+from core import privacy
+
 try:
     import send2trash
     _SEND2TRASH = True
@@ -20,6 +22,8 @@ def _is_safe_path(target: Path) -> bool:
     """Verilen path _SAFE_ROOTS içinde mi? Değilse işlemi reddet."""
     try:
         resolved = target.resolve()
+        if privacy.blocked_path(resolved):  # senhas, perfis de navegador, mensageiros, outro usuário do Windows...
+            return False
         return any(
             resolved == root.resolve() or resolved.is_relative_to(root.resolve())
             for root in _SAFE_ROOTS
@@ -320,6 +324,8 @@ def find_files(name: str = "", extension: str = "",
         max_dirs   = 500  # performans + güvenlik limiti
 
         for item in search_path.rglob("*"):
+            if privacy.blocked_path(item, fast=True):
+                continue
             if item.is_dir():
                 dir_count += 1
                 if dir_count > max_dirs:
@@ -357,7 +363,7 @@ def get_largest_files(path: str = "downloads", count: int = 10) -> str:
 
         files = []
         for item in search_path.rglob("*"):
-            if item.is_file():
+            if item.is_file() and not privacy.blocked_path(item, fast=True):
                 try:
                     files.append((item.stat().st_size, item))
                 except Exception:

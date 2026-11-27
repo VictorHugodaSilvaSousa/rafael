@@ -50,3 +50,6 @@ Thumbs.db
 
 # Avatar do mascote (imagem do usuario)
 legacy/v164/assets/mascot/
+
+# Lista local de nomes proibidos na cópia pública (pessoal)
+scripts/proibidos.local.txt

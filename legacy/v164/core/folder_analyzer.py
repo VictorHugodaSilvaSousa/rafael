@@ -17,6 +17,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from core import privacy
+
 MAX_ENTRIES = 20000
 MAX_DEPTH = 12
 MAX_MANIFEST = 200_000
@@ -99,7 +101,8 @@ def _walk(root: Path) -> dict[str, Any]:
         here = Path(current)
         rel = here.relative_to(root)
         depth = len(rel.parts)
-        dnames[:] = sorted(d for d in dnames if d not in SKIP_DIRS and not (here / d).is_symlink())
+        dnames[:] = sorted(d for d in dnames if d not in SKIP_DIRS and not (here / d).is_symlink()
+                           and not privacy.blocked_path(here / d, fast=True))
         fnames = sorted(f for f in fnames if not (here / f).is_symlink())
         names_at[str(rel)] = list(dnames) + fnames
         deepest = max(deepest, depth)
@@ -217,6 +220,9 @@ def analyze(path: str | Path, tree_lines: int = 40) -> dict[str, Any]:
         return {"ok": False, "message": "Caminho inválido."}
     if not root.is_dir() or root == Path(root.anchor):
         return {"ok": False, "message": "Informe uma pasta existente (não a raiz do disco)."}
+    blocked = privacy.blocked_path(root)
+    if blocked:
+        return {"ok": False, "message": f"Bloqueado pela proteção de privacidade: {blocked}."}
     scan = _walk(root)
     kinds = identify(root, scan["names_at"])
     roles = {}

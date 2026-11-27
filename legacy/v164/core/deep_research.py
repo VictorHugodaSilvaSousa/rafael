@@ -133,7 +133,9 @@ def is_public_url(url: str) -> bool:
 
 
 def default_fetch(url: str, max_chars: int = 12000) -> str:
-    if not is_public_url(url):
+    from core import privacy
+
+    if not is_public_url(url) or privacy.url_block_reason(url):
         return ""
     try:
         import requests

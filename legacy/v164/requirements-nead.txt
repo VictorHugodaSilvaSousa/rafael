@@ -1,0 +1,2 @@
+# Optional browser fallback for NEAD/Moodle. Web Services path does not require this.
+playwright>=1.50,<2

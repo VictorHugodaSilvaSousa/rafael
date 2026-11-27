@@ -1,0 +1,134 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rafael"
+version = "0.1.0"
+description = "Rafael: assistente pessoal local-first, com aprovação humana para ações sensíveis."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+# Código fechado: o PyPI rejeita uploads com este classifier (evita publicação acidental).
+classifiers = ["Private :: Do Not Upload"]
+# Faixas compatíveis aqui; as versões exatas (com hashes) ficam em requirements/*.lock.
+dependencies = [
+    "pydantic>=2.13,<3",
+    "pydantic-settings>=2.15,<3",
+    "structlog>=26.1,<27",
+    "fastapi>=0.142,<0.143",
+    "uvicorn>=0.54,<0.55",
+    "websockets>=17.2,<18",
+    # Cliente HTTP do provider de LLM (sucessor mantido do httpx; mesma API).
+    "httpx2>=2.13,<3",
+]
+
+[project.optional-dependencies]
+# Voz local (fala → texto). Opcional: grande (ctranslate2/onnxruntime) e só necessário para voz.
+voice = [
+    "faster-whisper>=1.2,<2",
+]
+dev = [
+    "pytest>=9.1,<10",
+    "pytest-asyncio>=1.4,<2",
+    "ruff==0.16.10",
+    "mypy==2.4.0",
+    "bandit==1.9.4",
+    "pip-audit==2.10.1",
+    "pip-tools==7.6.1",
+]
+
+[project.scripts]
+rafael = "rafael.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rafael"]
+
+[tool.hatch.build.targets.sdist]
+# Allowlist explícita: nada de dados, logs ou .env no pacote.
+include = ["src/rafael", "README.md", "LICENSE", "pyproject.toml"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "9.0"
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests", "scripts"]
+# legacy/: código importado do v164, migrado aos poucos; não segue as regras do núcleo.
+extend-exclude = [".venv", "legacy"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I", "B", "UP", "SIM", "RUF",
+    "S",      # flake8-bandit (inclui S602/S604/S605: shell=True e afins)
+    "BLE",    # proíbe `except Exception` cego
+    "TID",    # imports banidos (abaixo)
+    "T20",    # proíbe print() no código da aplicação
+    "ASYNC",
+    "PTH",
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"subprocess".msg = "Rafael não executa processos externos. Veja docs/security.md (fronteira de execução)."
+"os.system".msg = "Proibido: execução de shell."
+"os.popen".msg = "Proibido: execução de shell."
+"os.startfile".msg = "Proibido: abre programas arbitrários."
+"asyncio.create_subprocess_shell".msg = "Proibido: execução de shell."
+"asyncio.create_subprocess_exec".msg = "Proibido: execução de processos externos."
+"importlib.import_module".msg = "Carregamento dinâmico de código é proibido (plugins não são executados)."
+"pickle".msg = "Desserialização insegura."
+"marshal".msg = "Desserialização insegura."
+
+[tool.ruff.lint.per-file-ignores]
+# Testes exercitam de propósito as proibições (criação de processo, bind em 0.0.0.0)
+# para provar que a guarda e a validação funcionam.
+"tests/**" = ["S101", "S104", "S105", "S106", "S108", "S603", "S605", "S607", "TID251", "PTH"]
+# Ferramenta de desenvolvimento, nunca empacotada: pode chamar ruff/pytest/git sem shell.
+"scripts/**" = ["TID251", "S603", "S607", "T20"]
+# ÚNICO módulo da aplicação autorizado a tocar o SO (comando constante, ShellExecute de
+# alvo validado, APIs Win32). Ver docstring do módulo e docs/security.md.
+"src/rafael/system/windows.py" = ["TID251"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.11"
+plugins = ["pydantic.mypy"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+check_untyped_defs = true
+no_implicit_optional = true
+mypy_path = "src"
+
+# Dependências opcionais sem tipos publicados.
+[[tool.mypy.overrides]]
+module = ["faster_whisper"]
+ignore_missing_imports = true
+
+# Modo gradual: estrito nos pacotes da fronteira de segurança.
+[[tool.mypy.overrides]]
+module = [
+    "rafael.core.*",
+    "rafael.config.*",
+    "rafael.security.*",
+    "rafael.storage.*",
+    "rafael.tools.*",
+    "rafael.plugins.*",
+]
+strict = true
+
+# ---------------------------------------------------------------- bandit
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "scripts"]

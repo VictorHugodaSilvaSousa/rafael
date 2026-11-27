@@ -1,0 +1,65 @@
+RAFAEL - INSTALAÇÃO
+===================
+
+Requisito: Python 3.11 ou superior já instalado (https://www.python.org/downloads/).
+No Windows, marque "Add python.exe to PATH" durante a instalação do Python.
+
+WINDOWS
+-------
+1. Extraia este .zip numa pasta qualquer (botão direito > Extrair Tudo).
+2. Dê dois cliques em INSTALAR.bat.
+   (Não abra o install.ps1 direto: o Windows abre .ps1 no editor em vez de executar.)
+   Se o Windows mostrar "O Windows protegeu o computador", clique em
+   "Mais informações" > "Executar assim mesmo".
+3. Guarde o SEGREDO DE LOGIN mostrado no final. Ele aparece uma única vez.
+   Se perder: abra um terminal e rode
+       "%LOCALAPPDATA%\Programs\Rafael\rafael.cmd" rotate-login
+4. Inicie pelo Menu Iniciar > Rafael > Rafael e abra http://127.0.0.1:8765
+
+Opções do install.ps1:
+   -InstallDir <pasta>   outra pasta para o programa
+   -Python <python.exe>  usar um Python específico
+   -AddToPath            permite digitar "rafael" em qualquer terminal
+   -NoShortcut           não cria atalhos no Menu Iniciar
+
+Desinstalar: Menu Iniciar > Rafael > Desinstalar Rafael
+   (seus dados ficam em %LOCALAPPDATA%\Rafael; para apagá-los também:
+    powershell -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Programs\Rafael\uninstall.ps1" -RemoveData)
+
+CONVERSA LIVRE (modelo local com Ollama)
+---------------------------------------
+Sem modelo, o Rafael responde só a comandos fixos ("status", "notas"...).
+Para conversar de verdade:
+1. Instale o Ollama: https://ollama.com/download
+2. Num terminal: ollama pull qwen2.5:3b
+   (em PC com placa de vídeo NVIDIA ou mais memória, qwen2.5:7b responde melhor)
+3. Edite %LOCALAPPDATA%\Rafael\rafael.env e tire o # da linha
+       RAFAEL_LLM_PROVIDER=ollama
+4. Feche e abra o Rafael. Em Status, "Modelo de linguagem" mostra o modelo em uso.
+Sem placa de vídeo compatível, o modelo roda na CPU: respostas podem levar de
+alguns segundos a mais de um minuto.
+
+VOZ
+---
+No chat, segure o botão do microfone e fale. A fala é transcrita neste PC e a
+resposta sai com a voz do Windows. Na primeira fala o modelo de reconhecimento
+(~150 MB) é baixado uma única vez.
+Para instalar sem voz: install.ps1 -SemVoz
+Voz clonada (VoiceStudio aberto): "%LOCALAPPDATA%\Programs\Rafael\rafael.cmd" voz importar audio.wav --nome rafael
+
+LINUX
+-----
+   chmod +x install.sh && ./install.sh
+   rafael dev
+
+Desinstalar: ~/.local/share/rafael-app/uninstall.sh [--remove-data]
+
+O QUE O INSTALADOR FAZ
+----------------------
+- confere o SHA256 de todos os arquivos do pacote (SHA256SUMS);
+- cria um ambiente Python isolado só para o Rafael;
+- instala as dependências exclusivamente nas versões e hashes de runtime.lock;
+- não usa privilégios de administrador, não altera o PATH sem -AddToPath,
+  não baixa nem executa scripts da internet.
+
+O programa e os dados ficam separados: reinstalar ou atualizar não apaga suas notas.

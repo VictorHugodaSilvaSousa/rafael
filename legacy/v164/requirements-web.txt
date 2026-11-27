@@ -1,0 +1,4 @@
+# Pesquisa/web opcional
+beautifulsoup4
+duckduckgo-search
+playwright

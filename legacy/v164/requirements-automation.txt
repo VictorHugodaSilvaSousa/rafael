@@ -1,0 +1,7 @@
+# Automação local opcional
+pyautogui
+pyperclip
+pygetwindow
+send2trash
+pyserial
+paho-mqtt

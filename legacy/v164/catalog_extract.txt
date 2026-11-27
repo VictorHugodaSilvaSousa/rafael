@@ -1,0 +1,332 @@
+TOTAL=79
+[1] rafael_command_center
+ACTIONS: overview | diagnostic | brief | creation_path | preflight | connection_plan | pack | recommend | commands | privacy
+DESCRIPTION: Mostra e organiza as habilidades locais do Rafael em pacotes: Central do PC, Proteção, Produtividade, Estudo e criação, Celular e casa, e Evolução supervisionada. É somente leitura e planejamento: não ativa workers, não envia dados, não abre apps e não altera áudio ou microfone. Use para apresentar poderes, consultar comandos ou recomendar um conjunto seguro de ferramentas para um objetivo.
+
+[2] home_assistant
+ACTIONS: status | start | stop
+DESCRIPTION: Controls the optional local Home Assistant MQTT bridge. Use status first; start requires explicit confirmation. It accepts only safe presence, call, volume and media events. It never unlocks Windows, changes passwords, or executes arbitrary commands.
+
+[3] email_digest
+ACTIONS: -
+DESCRIPTION: Reads only the subjects of recent unread emails through configured IMAP in read-only mode; never marks messages read or reads bodies.
+
+[4] morning_mode
+ACTIONS: -
+DESCRIPTION: Opens configured work tabs and prepares a lightweight morning brief with local calendar commitments, unread email subjects, and a weather query. Never invents weather or executes downloaded files.
+
+[5] home_assistant_http
+ACTIONS: -
+DESCRIPTION: Controls only allowlisted lights, switches, input booleans and media players through a private local Home Assistant HTTP URL. Requires explicit confirmation and a local token.
+
+[6] secure_leave
+ACTIONS: -
+DESCRIPTION: Turns off displays when supported and locks the current OS session. It never bypasses or changes the Windows password. Requires explicit confirmation.
+
+[7] security_sentinel
+ACTIONS: webcam_status | webcam_start | webcam_stop | webcam_snapshot | login_alert | proximity_status | auto_lock_check | auto_lock_status | auto_lock_start | auto_lock_stop | face_presence | presence_status | presence_start | presence_stop
+DESCRIPTION: Opt-in defensive local security tools. Webcam motion alerts run only for a confirmed 1–60 minute duration; Bluetooth proximity is Linux/bluetoothctl-only and reports connection state, not RSSI or distance. Never unlocks Windows or treats face recognition as authentication.
+
+[8] identity_settings
+ACTIONS: -
+DESCRIPTION: Changes the assistant or user's display name and persists it locally. Use only after the user explicitly confirms the requested new name. This never changes Windows account names or passwords.
+
+[9] media_tools
+ACTIONS: analyze | thumbnail | frame | create_image | create_video
+DESCRIPTION: Analisa imagens e vídeos locais com metadados e amostragem leve; cria miniaturas, quadros, imagens conceituais e vídeos MP4/AVI a partir de imagens usando processamento local. As ações create_image/create_video não enviam arquivos ou prompts para a rede, não executam código e não sobrescrevem arquivos sem confirmed=true. Geração fotorrealista por IA exige um provedor externo configurado separadamente e não é ativada implicitamente.
+
+[10] content_creator
+ACTIONS: generate | package | metadata | script | checklist
+DESCRIPTION: Cria localmente pacotes de conteúdo para TikTok, YouTube e Shorts com títulos, descrição, legenda, hashtags, gancho, roteiro, CTA e checklist de revisão. Usa o LLM local configurado quando disponível e possui fallback determinístico leve. Não publica, não promete viralização ou renda, não compra engajamento e exige revisão humana.
+
+[11] wifi_sensing
+ACTIONS: status | enable
+DESCRIPTION: Checks the real Wi-Fi sensing capability. Always call status first. If supported=false or can_enable=false, report that the adapter/driver does not expose CSI and do not offer or attempt enable. Never claim movement, fall, or person detection from RSSI alone; the tool never captures payloads, injects packets, or scans neighbors.
+
+[12] startup_monitor
+ACTIONS: inventory | compare | remove
+DESCRIPTION: Compares Windows startup programs once a week or on demand. It can list and report new items, but never removes anything without explicit confirmation.
+
+[13] system_maintenance
+ACTIONS: status | idle | power | energy_saver | balanced | scan_orphans | scan_crash_logs | cleanup
+DESCRIPTION: Performs safe, lightweight Windows maintenance diagnostics. It can report idle state and active power plan, scan possible orphan folders and crash-log directories, and remove only explicitly confirmed paths. It never changes CPU/GPU clocks and never deletes automatically. Use energy_saver or balanced only after explicit confirmation.
+
+[14] income_advisor
+ACTIONS: guide | guide_income | guide_investments | compare | research | quiz_adaptive
+DESCRIPTION: Orienta de forma somente leitura sobre formas de gerar renda, YouTube, freelancing, produtos digitais e investimentos. Usa uma base local leve; a pesquisa atual só é executada quando solicitada explicitamente. Nunca promete lucro, executa ordens, transfere dinheiro ou substitui um profissional. O aviso financeiro acompanha respostas de investimento.
+
+[15] finance_info
+ACTIONS: quote | crypto | add_alert | list_alerts | check_alerts
+DESCRIPTION: Provides read-only market information: stock/ETF/crypto quotes, historical snapshots and local price alerts. Always state the as-of time and source. Never place trades, transfer money, or present a quote as a guarantee.
+
+[16] game_workspace
+ACTIONS: inspect | prepare | preview_install | install
+DESCRIPTION: Helps with game development and modding. Use action='inspect' to detect installed engines/tools; action='prepare' to create a local workspace; action='preview_install' to show the allowlisted package and permissions; action='install' only after the user explicitly confirms the named tool and accepts installation on Windows. Never install games, mods, or executables silently.
+
+[17] game_development
+ACTIONS: plan | scaffold | full_scaffold | prototype | vertical_slice | design | character | map | assets | performance | animation | mod_template | quality | production | qa | debug | review | check
+DESCRIPTION: Especialista seguro em criação de jogos 2D e 3D, programação, personagens, mapas, animações, assets e mods. Use action='plan' para gerar o planejamento; 'scaffold' para uma base mínima; 'full_scaffold' para criar a base da engine com design, personagem, mapa, assets, performance e testes; 'design' para documentos de game design; 'character' para controlador/estados de personagem; 'map' para estrutura de nível; 'assets' para briefing visual; 'performance' para otimização; 'animation' para modelos de animação; 'mod_template' para uma estrutura de mod revisável; 'quality' para pipeline de produção, QA, triagem de bugs, plano de animação e manifesto de assets; 'prototype' ou 'vertical_slice' para um protótipo jogável pequeno com escopo, design técnico e checklist; 'review' ou 'debug' para detectar riscos e padrões perigosos; e 'check' para validar sintaxe Python. Engines aceitas: godot, unity, unreal, blender, babylon, phaser ou generic, incluindo aliases como Unreal 5 e Godot 4. Nunca executa código, instala engines, baixa assets, burla DRM, autenticação ou anti-cheat silenciosamente.
+
+[18] context_capsule
+ACTIONS: status | preview | save | load | delete | purge
+DESCRIPTION: Cápsula de contexto explícita e local para guardar objetivo, decisões, arquivos, pendências e preferências de uma sessão. Não captura áudio, microfone, câmera ou tela; mascara segredos; salvar e apagar são operações locais e apagar exige confirmed=true.
+
+[19] knowledge_vault
+ACTIONS: status | add_root | remove_root | index | search | clear
+DESCRIPTION: Cofre de conhecimento local que indexa pastas autorizadas somente sob demanda, pesquisa por relevância e suporta textos, código e PDF quando disponível. Não monitora pastas, não executa arquivos, não envia conteúdo à internet e limpar o índice exige confirmed=true.
+
+[20] game_studio
+ACTIONS: status | preview | save | narrative | trilogy | characters | battles | animation | music | programming
+DESCRIPTION: Estúdio leve para planejar e prototipar jogos: gênero, narrativa, trilogia, personagens, batalhas, animação, música e programação. Gera Markdown e esqueletos de código em prévia; salvar exige confirmed=true. Não executa código nem burla anti-cheat. Para instalar engines use game_workspace com preview_install e confirmação; para gerar mídia use game_media.
+
+[21] game_media
+ACTIONS: status | preview | generate
+DESCRIPTION: Gera pacotes de mídia para jogos sob demanda: imagens conceituais locais, storyboard de vídeo quando disponível e briefing musical. A prévia não grava; generate exige confirmed=true. Não envia arquivos privados, não altera o áudio do Rafael e áudio real depende de provedor configurado.
+
+[22] game_environment
+ACTIONS: status | preview | create
+DESCRIPTION: Cria sob demanda pacotes leves de ambiente para jogos: paisagens, cenários exploráveis, cidades, cavernas, masmorras, arenas e labirintos, com mapa lógico, prévia SVG, guia de importação e perfis de partículas com limite para PCs fracos. A prévia não grava; create exige confirmed=true. Não instala engines, não executa código, não baixa assets e não altera projetos existentes sem confirmação.
+
+[23] daily_planner
+ACTIONS: status | plan_day | daily_brief | add_task | list_tasks | complete_task | remove_task | start_session | session_note | end_session | prepare_study_day | clear_history
+DESCRIPTION: Planejador diário local e leve para tarefas, prioridades, sessões de foco/estudo e resumo do dia. Não cria workers, timers ocultos ou notificações contínuas. Remoção de tarefas e limpeza de histórico exigem confirmed=true; prepare_study_day é somente uma prévia.
+
+[24] study_coach
+ACTIONS: status | create_plan | list_plans | add_material | list_materials | add_card | list_cards | review | rate_card | quiz | answer | debate
+DESCRIPTION: Tutor de estudos local, com planos, materiais catalogados, flashcards, revisão espaçada, quiz adaptativo e debate socrático. Não lê a tela, não grava o microfone e não envia arquivos para a rede. A avaliação aberta é orientativa e não substitui professor.
+
+[25] project_organizer
+ACTIONS: status | inbox_preview | space_report | duplicates | organize_preview | organize | project_init | backup_preview | backup
+DESCRIPTION: Organiza arquivos e projetos localmente com inventário, espaço, duplicados, prévia por extensão, criação de estrutura e backup ZIP. Ignora credenciais e segredos conhecidos, limita varreduras e nunca move, cria ou apaga sem confirmação explícita.
+
+[26] game_profiles
+ACTIONS: status | diagnose | library_inventory | list | create | activate | backup_preview | backup_saves | mod_manifest | mod_compare | stream_profile
+DESCRIPTION: Cria perfis locais de jogos, faz diagnóstico pontual de CPU/RAM/disco e prepara backup de saves. Não altera clocks, voltagens, drivers, anti-cheat, processos ou entradas de teclado/mouse; ativação e backup exigem confirmação.
+
+[27] research_dossier
+ACTIONS: research | create | save
+DESCRIPTION: Executa pesquisa profunda somente quando solicitada, reúne síntese, data de referência, URLs identificadas, limitações e pode salvar um Markdown local. Não publica, não envia arquivos pessoais e não mantém pesquisa contínua.
+
+[28] capability_status
+ACTIONS: -
+DESCRIPTION: Consulta somente leitura do perfil de desempenho, workers configurados e dependências opcionais. Não ativa câmera, captura de tela, rede, microfone ou monitoramento contínuo, e não exibe chaves.
+
+[29] face_registry
+ACTIONS: enroll | recognize | list | delete | repair
+DESCRIPTION: Manages the local face registry. Use action='enroll' only when the user explicitly asks to register a person; action='recognize' to identify people already registered through the webcam; action='list' to show registrations; action='delete' only after the user explicitly names the person to remove; action='repair' only after the user explicitly asks to repair/install OpenCV. Face data remains on this computer. The recognize result includes registered_count, faces_detected and message: explain these diagnostics instead of saying only 'no match'. Recognition is a convenience feature, never authentication. Repair removes conflicting OpenCV wheels and requires a restart.
+
+[30] open_app
+ACTIONS: -
+DESCRIPTION: Opens any application on the computer. Use this whenever the user asks to open, launch, or start any app, website, or program. Always call this tool — never just say you opened it.
+
+[31] web_search
+ACTIONS: -
+DESCRIPTION: Searches the web. Use for ANY question about current facts, events, prices, or topics — always prefer this over guessing. Modes: 'search' (default), 'news' (latest headlines on a topic), 'research' (deep comprehensive answer), 'images' (image metadata and links), 'price' (product cost lookup), 'compare' (side-by-side comparison of items). If a provider returns no results, the search action uses a read-only fallback and must report when results are unavailable; never invent sources.
+
+[32] system_status
+ACTIONS: -
+DESCRIPTION: Returns real-time system metrics: CPU usage, RAM, GPU load, CPU temperature, uptime, and process count. Use when the user asks about computer performance, temperature, memory, or resource usage.
+
+[33] performance_profile
+ACTIONS: -
+DESCRIPTION: Shows the automatically selected performance profile, local CPU/RAM snapshot, and conservative runtime limits. It never installs packages, changes clocks, kills processes, frees memory, or writes configuration without confirmation.
+
+[34] resource_monitor
+ACTIONS: snapshot | sample | watch | start | stop | status
+DESCRIPTION: Monitor CPU and RAM with a single reading, short sample window, or opt-in voice alerts. Use snapshot for one reading, watch for a short window, start for voice alerts, and stop to end them. start requires confirmed=true; the interval is bounded and never creates a hidden loop.
+
+[35] work_mode
+ACTIONS: -
+DESCRIPTION: Enable, disable, restore or inspect lightweight reversible modes: work, ultra_focus, game and study. Every change to notifications or power plan requires confirmed=yes. Never changes CPU/GPU clocks or bypasses Windows security.
+
+[36] context_layout
+ACTIONS: detect | plan | apply
+DESCRIPTION: Detect or plan a lightweight desktop layout for programming, gaming, studying, or general use. Applying changes requires explicit confirmation and never closes processes or changes wallpaper automatically.
+
+[37] weather_report
+ACTIONS: -
+DESCRIPTION: Gives the weather report to user
+
+[38] send_message
+ACTIONS: -
+DESCRIPTION: Sends a text message via WhatsApp, Telegram, or other messaging platform.
+
+[39] reminder
+ACTIONS: -
+DESCRIPTION: Sets a timed reminder using Task Scheduler.
+
+[40] youtube_video
+ACTIONS: play | summarize | get_info | trending (default: play)
+DESCRIPTION: Controls YouTube. Use for: playing videos, summarizing a video's content, getting video info, or showing trending videos.
+
+[41] screen_process
+ACTIONS: -
+DESCRIPTION: Captures the screen or webcam image and lets you analyze it. MUST be called when user asks what is on screen, what you see, look at camera, analyze my screen, etc. You have NO visual ability without this tool. After the image is captured it is sent directly to you — describe what you see and answer the user's question. When using camera: the live view stays open until user says close it or calls close_camera.
+
+[42] close_camera
+ACTIONS: -
+DESCRIPTION: Closes the live camera view shown on screen. Call when user says: close camera, stop camera, turn off camera, kamerayı kapat, kapat, creepy, etc.
+
+[43] computer_settings
+ACTIONS: Action: volume_up/down, mute, play_pause, next_track, previous_track, focus_mode, brightness, window or keyboard action
+DESCRIPTION: Controls the computer: volume, play/pause/next/previous media, brightness, window management, keyboard shortcuts, typing text on screen, closing apps, fullscreen, dark mode, WiFi, restart, shutdown, scrolling, tab management, zoom, screenshots, lock screen, refresh/reload page, and reversible focus mode. Focus mode and destructive actions require confirmation. Use for ANY single computer control command.
+
+[44] browser_control
+ACTIONS: go_to | search | click | type | scroll | fill_form | smart_click | smart_type | get_text | get_url | press | new_tab | close_tab | screenshot | back | forward | reload | switch | list_browsers | close | close_all
+DESCRIPTION: Controls any web browser. Use for: opening websites, searching the web, clicking elements, filling forms, scrolling, screenshots, navigation, any web-based task. Simple open/search requests launch the user's own browser normally (their real profile and logged-in accounts); interactive actions (click, type, fill_form...) attach an automation browser. Always pass the 'browser' parameter when the user specifies a browser (e.g. 'open in Edge', 'use Firefox', 'open Chrome'). Multiple browsers can run simultaneously.
+
+[45] quick_search
+ACTIONS: -
+DESCRIPTION: Abre uma pesquisa direta no navegador padrão. Use Google para pesquisas gerais e YouTube para vídeos/músicas. Não envia dados para outros serviços além do site escolhido.
+
+[46] power_control
+ACTIONS: status | shutdown | restart | cancel
+DESCRIPTION: Consulta, agenda ou cancela desligamento/reinicialização local. Shutdown e restart exigem confirmed=true após confirmação explícita do usuário; nunca burlar senha ou fechar aplicativos à força.
+
+[47] skill_manager
+ACTIONS: list | create | learn | run | enable | disable | delete
+DESCRIPTION: Cria e executa skills locais declarativas. Nunca executa Python, shell, drivers, downloads ou comandos arbitrários; criar, alterar e excluir exige confirmed=true. Para entrar em um site sem pesquisar, use uma etapa open_url com URL HTTPS completa, por exemplo steps=[{action:'open_url',url:'https://www.google.com'}]. Use search somente quando houver query não vazia, por exemplo {action:'search',target:'google',query:'buracos negros'}.
+
+[48] evolution_manager
+ACTIONS: status | observe | observations | propose | list | test | approve | revert | reset
+DESCRIPTION: Adaptação local supervisionada do Rafael. Registra preferências limitadas, cria propostas declarativas, testa em simulação e só ativa ou reverte com confirmed=true. Não executa código gerado, shell, downloads, processos, câmera, áudio ou alterações automáticas no núcleo.
+
+[49] quick_notepad
+ACTIONS: open | append | close
+DESCRIPTION: Abre ou fecha o bloco de notas rápido flutuante do Rafael. O conteúdo é salvo localmente em memory/notes/quick_notes.txt; não executa nem interpreta o texto.
+
+[50] file_controller
+ACTIONS: list | create_file | create_folder | delete | move | copy | rename | read | write | find | largest | disk_usage | organize_desktop | info
+DESCRIPTION: Manages files and folders. Mutating operations (create, write, delete, move, copy, rename, organize) require confirmed=true; read-only queries do not.
+
+[51] desktop_control
+ACTIONS: wallpaper | wallpaper_url | organize | clean | list | stats | task
+DESCRIPTION: Controls the desktop: wallpaper, wallpaper_url, organize, clean, list, stats. wallpaper_url downloads only a validated HTTP(S) image and requires explicit confirmation.
+
+[52] code_helper
+ACTIONS: write | edit | explain | run | build | auto (default: auto)
+DESCRIPTION: Writes, edits, explains, runs, or builds code files. File writes, screen capture, execution and build require explicit confirmed=true; execution uses a language/interpreter allowlist, bounded timeout and no shell.
+
+[53] programming_mentor
+ACTIONS: -
+DESCRIPTION: Mentor de programação somente leitura: explica conceitos, revisa código, diagnostica erros, compara abordagens, monta roteiros e cria exercícios/exemplos. Não grava arquivos, não executa comandos e não instala dependências.
+
+[54] technology_mentor
+ACTIONS: -
+DESCRIPTION: Especialista local e somente leitura em programação, lógica, linguagens, Git, GitHub, arquitetura, testes, segurança, redes, DevOps, dados, IA, desenvolvimento de jogos, renda, monetização e quiz adaptativo.
+
+[55] dev_agent
+ACTIONS: -
+DESCRIPTION: Plans complete multi-file projects. Creating files, installing dependencies, opening VS Code, running or fixing the project require explicit confirmed=true; generated paths and runners are allowlisted.
+
+[56] app_builder
+ACTIONS: templates | plan | preview | validate | create
+DESCRIPTION: Cria sites e aplicativos leves por templates locais, sem token, sem instalar dependências, sem iniciar workers e sem executar o código. Inclui site estático, aplicativo web local com armazenamento do navegador, PWA instalável e aplicativos Python/Node. O planejamento é somente leitura; a criação de arquivos exige confirmed=true e nada é sobrescrito.
+
+[57] computer_control
+ACTIONS: type | smart_type | click | double_click | right_click | hotkey | press | scroll | move | copy | paste | screenshot | wait | clear_field | focus_window | screen_find | screen_click | random_data | user_data
+DESCRIPTION: Controle de desktop por APIs normais: digitar, clicar, hotkeys, rolar, mover mouse e capturar tela. Não instala drivers de injeção, não usa Interception, não burla anti-cheat, não automatiza senhas e não controla telas de login.
+
+[58] game_updater
+ACTIONS: update | install | list | download_status | schedule | cancel_schedule | schedule_status (default: update)
+DESCRIPTION: THE ONLY tool for ANY Steam or Epic Games request. Use for: installing, downloading, updating games, listing installed games, checking download status, scheduling updates. ALWAYS call directly for any Steam/Epic/game request. NEVER use browser_control or web_search for Steam/Epic.
+
+[59] flight_finder
+ACTIONS: -
+DESCRIPTION: Searches Google Flights and speaks the best options.
+
+[60] manage_monitor
+ACTIONS: add | remove | list
+DESCRIPTION: Add, remove, or list background monitoring topics. JARVIS checks these topics once a day and alerts the user when there is a new development. Use 'add' when the user says 'monitor X', 'track X', 'follow X'. Use 'remove' when the user says 'stop monitoring X'. Use 'list' when the user asks what is being monitored. Do NOT add crypto, financial, or trading topics.
+
+[61] bluetooth_control
+ACTIONS: status | discover | info | settings | pair | connect | trust | disconnect | remove
+DESCRIPTION: Descobre, consulta e controla aparelhos Bluetooth. No Linux usa bluetoothctl com argumentos fixos; no Windows abre/lista o painel oficial e nunca burla PIN ou confirmação do sistema.
+
+[62] automation_extras
+ACTIONS: price_list | price_add | price_remove | price_check | nightly_status | nightly_run | feedback_status | feedback_set | feedback_beep
+DESCRIPTION: Executa monitor de preço, varredura noturna segura e feedback sonoro local. Não faz git push/pull, backup automático ou exclusão ampla sem fluxo separado e confirmação.
+
+[63] power_monitor
+ACTIONS: status | start | stop | safe_shutdown
+DESCRIPTION: Monitora bateria/UPS local e pode agendar desligamento não forçado. Nunca mata aplicativos e requer confirmação para iniciar worker ou desligar.
+
+[64] session_continuity
+ACTIONS: status | export | import
+DESCRIPTION: Exporta ou importa um pacote local de continuidade com URLs, histórico recente do terminal e arquivos recentes. Não envia pela internet e não executa arquivos.
+
+[65] audio_routing
+ACTIONS: status | discover | set | map_room | route_room
+DESCRIPTION: Lista saídas de áudio e mantém um destino local por cômodo. Não finge alterar o endpoint global sem backend compatível.
+
+[66] security_guardian
+ACTIONS: status | check | start | stop | panic
+DESCRIPTION: Guardião defensivo local: combina snapshot da rede, falhas de login e inicialização. Não captura payloads, não desbloqueia o Windows e não substitui antivírus/firewall.
+
+[67] delivery_tracker
+ACTIONS: list | add | remove | check | start | stop
+DESCRIPTION: Salva e consulta códigos de rastreio. Usa a API oficial somente se configurada com credenciais autorizadas; caso contrário prepara o link oficial e não faz scraping.
+
+[68] live_context
+ACTIONS: status | start | stop | capture | note
+DESCRIPTION: Mantém contexto visual local e temporário para aulas/PDFs. Captura somente após opt-in, não envia a tela para a internet e apaga o arquivo ao parar.
+
+[69] speech_coach
+ACTIONS: status | start | analyze
+DESCRIPTION: Analisa uma transcrição fornecida pelo usuário e conta vícios de linguagem. Não grava reuniões automaticamente.
+
+[70] debate_simulator
+ACTIONS: status | analyze | critique
+DESCRIPTION: Estrutura uma crítica adversarial equilibrada de uma ideia, com hipóteses, riscos, contra-argumentos e experimento de validação.
+
+[71] decision_matrix
+ACTIONS: status | analyze | compare
+DESCRIPTION: Compara de 2 a 8 opções localmente por média ponderada. Organiza critérios, pesos de 1 a 5 e notas de 0 a 10; não compra, vende, recomenda investimento ou toma decisões pelo usuário.
+
+[72] first_principles_decon
+ACTIONS: status | analyze | preview | decompose | save
+DESCRIPTION: Decompõe uma meta em fatos, suposições, restrições, perguntas fundamentais e microtarefas reversíveis. A prévia não altera dados; salvar o plano local requer confirmação explícita.
+
+[73] shutdown_rafael
+ACTIONS: -
+DESCRIPTION: Shuts down the assistant completely. Call this when the user expresses intent to end the conversation, close the assistant, say goodbye, or stop Jarvis. The user can say this in ANY language. The legacy name shutdown_jarvis is also accepted internally.
+
+[74] file_processor
+ACTIONS: What to do with the file. Examples by type:
+image: describe | ocr | resize | compress | convert | info
+pdf: summarize | extract_text | to_word | info
+docx/txt: summarize | fix | reformat | translate_hint | word_count | to_bullet
+csv/excel/ods: analyze | stats | filter | sort | convert | info
+html: extract_text | links | tables | summarize | analyze | info
+json: validate | format | analyze | to_csv
+code: explain | review | fix | optimize | run | document | test
+audio: transcribe | trim | convert | info
+video: trim | extract_audio | extract_frame | compress | transcribe | info | convert
+archive ZIP/RAR/TAR: list | analyze | extract (RAR extraction may require UnRAR/7-Zip backend)
+pptx: summarize | extract_text | analyze
+DESCRIPTION: Processes any file that the user has uploaded or dropped onto the interface. Use this when the user refers to an uploaded file and wants an action on it. Supports: images (describe/ocr/resize/compress/convert), PDFs (summarize/extract_text/to_word), Word docs & text files (summarize/fix/reformat/translate), CSV/Excel/ODS (analyze/stats/filter/sort/convert), HTML (extract_text/links/tables/summarize/analyze), JSON/XML (validate/format/analyze), code files (explain/review/fix/optimize/run/document/test), audio (transcribe/trim/convert/info), video (trim/extract_audio/extract_frame/compress/transcribe/info), archives ZIP/RAR/TAR (list/analyze/extract) with path-traversal and size limits, never executing extracted files, presentations (summarize/extract_text). ALWAYS call this tool when a file has been uploaded and the user gives a command about it. If the user's command is ambiguous, pick the most logical action for that file type.
+
+[75] spreadsheet_pipeline
+ACTIONS: preview_diff | apply | history
+DESCRIPTION: Compara nomes extraídos de arquivos locais com uma planilha XLSX, mostra novos registros e duplicados sem alterar o destino, e delega a aplicação confirmada ao importador seguro, que cria backup. Não agenda nem executa alterações automaticamente.
+
+[76] student_spreadsheet
+ACTIONS: create somente para NOVA planilha | profile/model_info | info/status | list | find | find_all | add | bulk_add | update | remove
+DESCRIPTION: Gerencia planilhas XLSX locais de alunos sem executar macros, fórmulas, links externos ou código. IMPORTANTE: action=create só deve ser usado quando o usuário pediu explicitamente uma NOVA planilha; não use create para um XLSX carregado, arrastado ou selecionado na interface. O modelo TDS pode possuir as abas TDS1, TDS2 e TDS3, além de abas normalizadas como Acompanhamento e Web Design; as abas TDS usam uma linha por aluno e as abas normalizadas usam uma linha por aluno+matéria, com colunas Nome do aluno, Matéria e Status. Ao trabalhar com várias abas, informe sheet_name para alterar uma turma ou tabela específica. Use profile para reconhecer abas, layout, cabeçalhos e quantidade real de linhas ignorando linhas apenas formatadas; use info para consultar, list para listar, find para buscar em uma aba, find_all para buscar em todas as abas, add para adicionar um aluno, bulk_add para pré-visualizar e depois inserir vários alunos, update para alterar campos e remove para excluir. Ao usar info/status/profile, diga que o arquivo existente foi carregado e que nenhuma planilha foi criada. Para add/update, fields_json deve ser um objeto JSON, por exemplo {\"Nome do Aluno\":\"Ana\",\"Web Design\":9}. Para bulk_add, records_json deve ser uma lista de objetos; primeiro faça prévia sem confirmed e só grave com confirmed=true. Os nomes das colunas são reconhecidos mesmo com acentos, espaços, diferenças de maiúsculas e aliases como nome, matricula, materia, status e observacoes. Em abas por matéria, informe sempre o nome do aluno e a matéria; a deduplicação considera aluno+matéria para não bloquear matérias diferentes do mesmo aluno. Para update/remove, prefira row_index ou match_column + match_value. Nunca remova sem confirmed=true; se houver mais de um resultado, peça confirmação e use all_matches=true somente após o usuário conferir. Toda alteração cria backup local e salva de forma atômica, preservando as outras abas.
+
+[77] student_import
+ACTIONS: preview | run | configure | configure_auto_upload | auto_upload | auto_upload_status | disable_auto_upload | schedule | schedule_status | history | cancel_schedule
+DESCRIPTION: Extrai nomes localmente de CSV, XLSX, HTML, JSON, ODS e PDF e acrescenta os nomes a uma planilha XLSX, CSV ou ODS. Use preview para mostrar os nomes sem alterar nada; use run somente após confirmação explícita. A importação remove duplicatas pelo nome, cria backup antes de alterar o destino e não executa macros, fórmulas, links externos ou código dos arquivos. Use configure_auto_upload somente após confirmação explícita para atualizar o modelo automaticamente quando um arquivo novo for recebido; o modo é opt-in, deduplica arquivos, mantém backup e processa fora do loop de áudio. Use auto_upload_status ou disable_auto_upload para consultar/desativar. schedule/history continuam disponíveis; a rotina diária usa o usuário atual, sem SYSTEM ou elevação.
+
+[78] light_automations
+ACTIONS: clipboard | thermal_trend | dopamine_guard | inspect_cleanup | cleanup | orphan_scan | media_focus | auto_brightness
+DESCRIPTION: Automations lightweight and local for modest PCs: clipboard channels, thermal trend, advisory scrolling reminder, dry-run cleanup, orphan scan, fullscreen media focus and time-based brightness. Monitoring is opt-in, changes are reversible, no tabs are closed automatically, and destructive cleanup requires explicit confirmation.
+
+[79] save_memory
+ACTIONS: -
+DESCRIPTION: Save an important personal fact about the user to long-term memory. Call this silently whenever the user reveals something worth remembering: name, age, city, job, preferences, hobbies, relationships, projects, or future plans. Do NOT call for: weather, reminders, searches, or one-time commands. Do NOT announce that you are saving — just call it silently. Values must be in English regardless of the conversation language.
+
+
+### system_audio_capture
+Captura o áudio de saída do Windows por loopback WASAPI, sem gravar arquivos.
+Ações: status, devices, start, stop. Requer confirmação explícita para iniciar/parar.

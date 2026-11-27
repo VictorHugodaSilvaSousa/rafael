@@ -1,0 +1,13 @@
+# Rafael Vision/Media extras — instalar somente para câmera, reconhecimento facial,
+# gestos, análise de tela e processamento multimídia avançado.
+opencv-python
+mediapipe
+mss
+pygetwindow
+youtube-transcript-api
+python-pptx
+odfpy
+playwright
+pydub
+faster-whisper
+vosk

@@ -1,0 +1,6 @@
+# Dashboard remoto opcional
+fastapi
+uvicorn[standard]
+cryptography
+python-multipart
+qrcode[pil]

@@ -1,0 +1,52 @@
+# Segredos e configuração local — nunca versionar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# Dados de runtime (o diretório de dados real fica fora do repositório,
+# mas bloqueamos cópias acidentais). Ancorados na raiz ("/"): uma regra solta como
+# "memory/" ignorava também o PACOTE src/rafael/memory/ (código), que ficou fora do git.
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+/logs/
+*.log
+/memory/
+/exports/
+
+# Legado v164: segredos e dados pessoais gerados em execução — nunca versionar
+legacy/v164/config/api_keys.json
+legacy/v164/memory/**
+!legacy/v164/memory/**/
+!legacy/v164/memory/**/*.py
+legacy/v164/.venv/
+legacy/v164/**/recordings/
+# Arquivo morto do v164 (cópia antiga, .bak, versões substituídas): pode conter segredos.
+legacy/v164/_arquivo/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editores / SO
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Avatar do mascote (imagem do usuario)
+legacy/v164/assets/mascot/

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rafael</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <section id="login-view" class="login" hidden>
+    <form id="login-form" class="card login-card" autocomplete="off">
+      <h1>Rafael</h1>
+      <p class="muted">Cole o segredo de login gerado por <code>rafael init</code>.</p>
+      <label for="login-secret">Segredo</label>
+      <input id="login-secret" type="password" required maxlength="256" autocomplete="current-password">
+      <button type="submit">Entrar</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </section>
+
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <strong>Rafael</strong>
+      <nav id="tabs" role="tablist">
+        <button data-tab="chat" class="active">Chat</button>
+        <button data-tab="approvals">Aprovações <span id="approval-badge" class="badge" hidden></span></button>
+        <button data-tab="tools">Ferramentas</button>
+        <button data-tab="audit">Auditoria</button>
+        <button data-tab="status">Status</button>
+        <button data-tab="memory">Memória</button>
+        <button data-tab="voice">Voz</button>
+      </nav>
+      <span id="ws-state" class="pill" title="Conexão de eventos">offline</span>
+      <button id="logout" class="secondary">Sair</button>
+    </header>
+
+    <main>
+      <section id="tab-chat" class="tab">
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" maxlength="4000" required placeholder="Ex.: status · notas · nota: Mercado | pão · lembrete em 10 minutos: beber água">
+          <button type="submit">Enviar</button>
+          <button type="button" id="mic" class="mic" title="Segure para falar (o navegador pede permissão do microfone)">🎤 Segure para falar</button>
+          <button type="button" id="voice-stop" class="secondary" hidden>Parar</button>
+          <button type="button" id="new-chat" class="secondary" title="Nova conversa">Nova</button>
+        </form>
+        <div id="voice-indicator" class="voice-indicator" hidden role="status"></div>
+        <label class="muted small">Retomar conversa:
+          <select id="chat-sessions"><option value="">—</option></select></label>
+      </section>
+
+      <section id="tab-approvals" class="tab" hidden>
+        <h2>Aprovações pendentes</h2>
+        <p class="muted">Confira os parâmetros completos. Aprovar executa exatamente o que está mostrado aqui, uma única vez.</p>
+        <div id="approval-list"></div>
+      </section>
+
+      <section id="tab-tools" class="tab" hidden>
+        <h2>Ferramentas</h2>
+        <table><thead><tr><th>Nome</th><th>Efeito</th><th>Política</th><th>Permissões</th><th>Timeout</th><th>Descrição</th></tr></thead>
+          <tbody id="tools-body"></tbody></table>
+      </section>
+
+      <section id="tab-audit" class="tab" hidden>
+        <h2>Auditoria <button id="audit-refresh" class="secondary small">Atualizar</button></h2>
+        <table><thead><tr><th>Quando (UTC)</th><th>Evento</th><th>Ferramenta</th><th>Status</th><th>Decisão</th><th>Erro</th><th>ms</th></tr></thead>
+          <tbody id="audit-body"></tbody></table>
+      </section>
+
+      <section id="tab-status" class="tab" hidden>
+        <h2>Status</h2>
+        <dl id="status-list" class="kv"></dl>
+        <h3>Ações sensíveis</h3>
+        <dl id="system-list" class="kv"></dl>
+        <p><button id="cancel-shutdown" class="danger">Cancelar desligamento/reinício</button></p>
+        <h3>Sessões</h3>
+        <p class="muted">Revogar encerra todas as sessões, inclusive esta.</p>
+        <button id="revoke-all" class="danger">Revogar todas as sessões</button>
+      </section>
+
+      <section id="tab-voice" class="tab" hidden>
+        <h2>Voz</h2>
+        <p class="muted">Segure o botão 🎤 no chat para falar. O áudio é transcrito <strong>neste
+          PC</strong> (faster-whisper) e a resposta passa pelas mesmas aprovações do texto.
+          O microfone só é usado enquanto o botão estiver pressionado.</p>
+        <dl id="voice-status" class="kv"></dl>
+        <form id="voice-settings" class="card settings-grid">
+          <label>Voz da resposta
+            <select id="voice-engine">
+              <option value="browser">Voz do Windows (Maria, local)</option>
+              <option value="voicestudio">VoiceStudio (voz clonada)</option>
+            </select></label>
+          <label>Perfil <select id="voice-profile"><option value="">padrão</option></select></label>
+          <button type="submit">Salvar</button>
+        </form>
+        <p class="muted">Para criar um perfil com a voz de um áudio seu (VoiceStudio aberto):
+          <code>rafael voz importar C:\caminho\audio.wav --nome rafael</code></p>
+        <p><button id="voice-test" type="button" class="secondary">Testar voz</button></p>
+      </section>
+
+      <section id="tab-memory" class="tab" hidden>
+        <h2>Memória</h2>
+        <p class="muted">O que o Rafael lembra sobre você entre conversas. Desligada, nada é
+          lembrado nem enviado ao modelo. Senhas e números de cartão nunca são guardados.</p>
+        <form id="memory-settings" class="card settings-grid">
+          <label><input type="checkbox" id="mem-enabled"> Memória ligada</label>
+          <label><input type="checkbox" id="mem-remote"> Permitir enviar a memória a modelos
+            fora deste PC</label>
+          <label>Apagar memórias sem uso há
+            <input type="number" id="mem-retention" min="1" max="3650" class="narrow"> dias</label>
+          <button type="submit">Salvar</button>
+        </form>
+        <form id="memory-add" class="chat-form">
+          <select id="mem-category" aria-label="Categoria">
+            <option value="preference">preferência</option><option value="fact">fato</option>
+            <option value="person">pessoa</option><option value="routine">rotina</option>
+            <option value="other" selected>outro</option>
+          </select>
+          <input id="mem-content" maxlength="500" required placeholder="Ex.: Prefiro respostas curtas">
+          <button type="submit">Adicionar</button>
+        </form>
+        <table><thead><tr><th>Categoria</th><th>Memória</th><th>Atualizada</th><th></th></tr></thead>
+          <tbody id="memory-body"></tbody></table>
+        <p class="actions-row">
+          <button id="mem-export" class="secondary">Exportar (JSON)</button>
+          <button id="mem-delete-all" class="danger">Apagar todas as memórias</button>
+          <button id="chat-delete-all" class="danger">Apagar todas as conversas</button>
+        </p>
+        <h3>Histórico de alterações</h3>
+        <table><thead><tr><th>Quando (UTC)</th><th>Ação</th><th>Por</th><th>Categoria</th></tr></thead>
+          <tbody id="memory-history"></tbody></table>
+      </section>
+    </main>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="assertive"></div>
+</body>
+</html>

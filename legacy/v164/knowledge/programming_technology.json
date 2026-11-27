@@ -1,0 +1,187 @@
+{
+  "version": "1.0",
+  "language": "pt-BR",
+  "description": "Base local curada para ensino e orientação técnica do Rafael; não substitui documentação oficial nem conhecimento atualizado da internet.",
+  "topics": [
+    {
+      "id": "logic",
+      "category": "fundamentos",
+      "title": "Lógica de programação",
+      "aliases": ["lógica", "algoritmo", "algoritmos", "pseudocódigo", "fluxograma", "complexidade"],
+      "summary": "Transformar um problema em entradas, estado, regras, processamento, saída e critérios de validação.",
+      "core": ["decomposição: dividir o problema em partes menores", "sequência, decisão e repetição são os três blocos básicos", "variáveis representam estado; funções representam responsabilidades", "invariantes e casos-limite ajudam a provar e testar o comportamento", "Big-O descreve como custo e memória crescem, não mede tempo exato em todos os computadores"],
+      "pitfalls": ["começar pelo código sem definir entrada e saída", "misturar regra de negócio com entrada, interface e persistência", "ignorar valores vazios, limites, duplicatas e erros", "otimizar antes de medir"],
+      "practice": "Escreva a entrada, a saída e três casos-limite antes do pseudocódigo; depois implemente uma função pequena e teste-a."
+    },
+    {
+      "id": "python",
+      "category": "linguagens",
+      "title": "Python",
+      "aliases": ["py", "python 3", "django", "flask", "fastapi", "pytest"],
+      "summary": "Linguagem de alto nível com sintaxe concisa, tipagem dinâmica e ecossistema forte para automação, web, dados, IA e ferramentas.",
+      "core": ["listas são ordenadas e mutáveis; tuplas são sequências imutáveis; dicionários associam chave e valor; conjuntos guardam valores únicos", "use funções pequenas, type hints, exceções específicas e context managers", "ambientes virtuais isolam dependências; pyproject.toml centraliza configuração moderna", "pytest favorece testes pequenos e legíveis", "asyncio é útil para I/O concorrente, mas não torna CPU-bound automaticamente paralelo"],
+      "pitfalls": ["usar valor mutável como argumento padrão", "capturar Exception sem registrar ou tratar a causa", "misturar código de importação com efeitos colaterais de inicialização", "confundir cópia rasa com cópia profunda", "usar eval ou exec para interpretar entrada"],
+      "practice": "Implemente uma função pura com type hints, testes para caso normal e limites, e uma camada separada para ler arquivos ou falar com o usuário."
+    },
+    {
+      "id": "javascript-typescript",
+      "category": "linguagens",
+      "title": "JavaScript e TypeScript",
+      "aliases": ["javascript", "js", "typescript", "ts", "node", "node.js", "react", "vite"],
+      "summary": "JavaScript executa no navegador e em runtimes como Node.js; TypeScript adiciona verificação estática e tipos que são removidos no build.",
+      "core": ["const e let preferem-se a var; escopo de bloco reduz efeitos inesperados", "promises e async/await modelam operações assíncronas", "event loop coordena callbacks e I/O, mas trabalho pesado de CPU bloqueia a thread principal", "TypeScript ajuda a documentar contratos, mas a validação em runtime ainda é necessária para dados externos", "npm/pnpm/yarn gerenciam dependências; scripts e lockfile devem ser revisados"],
+      "pitfalls": ["confundir igualdade estrita com coerção", "esquecer await e tratar Promise como resultado", "confiar em tipos sem validar JSON recebido", "vazar segredos em frontend ou repositório", "usar innerHTML com conteúdo não confiável"],
+      "practice": "Crie uma função TypeScript que valida uma entrada desconhecida, retorna um tipo seguro e testa sucesso, ausência de campo e tipo inválido."
+    },
+    {
+      "id": "web",
+      "category": "web",
+      "title": "HTML, CSS e acessibilidade",
+      "aliases": ["html", "css", "frontend", "web design", "responsivo", "a11y", "acessibilidade"],
+      "summary": "HTML descreve estrutura e semântica, CSS controla apresentação e layout, e acessibilidade garante uso por pessoas e dispositivos diversos.",
+      "core": ["use elementos semânticos como main, nav, button e form", "layout responsivo combina fluxo, flexbox, grid e unidades relativas", "foco visível, contraste, labels e navegação por teclado são requisitos práticos", "separe estrutura, estilo e comportamento", "otimize imagens, fontes e scripts sem remover conteúdo essencial"],
+      "pitfalls": ["usar div clicável no lugar de button", "remover outline sem oferecer foco equivalente", "depender só de cor para transmitir estado", "ocultar conteúdo importante apenas em telas pequenas", "injetar HTML não confiável"],
+      "practice": "Faça uma página de formulário sem framework, valide navegação por teclado e confira labels, mensagens de erro e contraste."
+    },
+    {
+      "id": "csharp",
+      "category": "linguagens",
+      "title": "C# e .NET",
+      "aliases": ["c#", "dotnet", ".net", "asp.net", "unity c#"],
+      "summary": "Linguagem tipada e ecossistema .NET para aplicações, serviços, ferramentas e jogos com Unity.",
+      "core": ["interfaces expressam contratos; composição geralmente reduz acoplamento", "async/await é para operações assíncronas e não substitui paralelismo de CPU", "LINQ melhora consultas, mas deve ser usado com clareza e atenção a custo", "nullable reference types ajudam a reduzir NullReferenceException", "Dispose e using protegem recursos não gerenciados"],
+      "pitfalls": ["bloquear async com .Result ou .Wait", "criar heranças profundas sem necessidade", "ignorar lifetime de serviços e recursos", "alocar em loops críticos sem medir", "misturar lógica de jogo com acesso global difícil de testar"],
+      "practice": "Modele um serviço por interface, injete uma dependência e escreva testes para caminho normal, erro e cancelamento."
+    },
+    {
+      "id": "cpp",
+      "category": "linguagens",
+      "title": "C e C++",
+      "aliases": ["c", "c++", "cpp", "cmake", "stl"],
+      "summary": "Linguagens de baixo nível com controle explícito de memória e desempenho, exigindo disciplina de ownership, limites e concorrência.",
+      "core": ["RAII em C++ associa recurso ao tempo de vida de objeto", "smart pointers expressam ownership; raw pointers não indicam propriedade", "referências, const e move semantics ajudam a controlar cópias", "valgrind, sanitizers e testes são aliados para detectar memória inválida", "CMake descreve o build; o compilador e flags devem ser conhecidos"],
+      "pitfalls": ["acessar além do limite de arrays", "usar ponteiro após liberar ou devolver referência de objeto temporário", "data race sem sincronização", "misturar ownership e liberar duas vezes", "assumir que otimização do compilador corrige comportamento indefinido"],
+      "practice": "Implemente uma estrutura pequena com ownership claro, compile com sanitizers e adicione testes de limite."
+    },
+    {
+      "id": "java-go-rust",
+      "category": "linguagens",
+      "title": "Java, Go e Rust",
+      "aliases": ["java", "spring", "go", "golang", "rust", "cargo"],
+      "summary": "Java enfatiza portabilidade e ecossistema empresarial; Go simplicidade, concorrência e serviços; Rust segurança de memória e controle sem garbage collector.",
+      "core": ["Java usa JVM, garbage collection e tipos fortes; interfaces favorecem contratos", "Go usa composição, erros explícitos e goroutines com canais e sincronização", "Rust usa ownership, borrowing e lifetimes para verificar segurança em compilação", "todos se beneficiam de módulos, testes, lint e dependências fixadas", "escolha a linguagem pelo domínio, equipe, ecossistema e custo operacional"],
+      "pitfalls": ["comparar benchmarks sem mesmo cenário", "esconder erros ou usar panic como fluxo normal", "criar concorrência sem entender cancelamento e backpressure", "escolher tecnologia por moda sem capacidade de manutenção"],
+      "practice": "Implemente o mesmo pequeno serviço ou parser em duas linguagens e compare clareza, testes, consumo e manutenção."
+    },
+    {
+      "id": "sql-databases",
+      "category": "dados",
+      "title": "SQL e bancos de dados",
+      "aliases": ["sql", "postgres", "mysql", "sqlite", "database", "banco de dados", "orm"],
+      "summary": "Modelar dados, garantir integridade, consultar com segurança e escolher entre bancos relacionais e não relacionais conforme o problema.",
+      "core": ["tabelas, chaves e restrições representam invariantes do domínio", "índices aceleram leituras mas aumentam custo de escrita e armazenamento", "transações protegem operações relacionadas; isolamento tem trade-offs", "queries parametrizadas evitam injeção SQL", "backup, migração, observabilidade e recuperação fazem parte do banco"],
+      "pitfalls": ["concatenar entrada do usuário em SQL", "criar índice sem medir plano de consulta", "usar SELECT * em contratos estáveis", "não tratar concorrência e idempotência", "confundir apagar dado com apagar referência"],
+      "practice": "Modele alunos e turmas com chaves e restrições, escreva queries parametrizadas e teste duplicatas, ausência e atualização concorrente."
+    },
+    {
+      "id": "git",
+      "category": "versionamento",
+      "title": "Git",
+      "aliases": ["git", "commit", "branch", "merge", "rebase", "stash", "versionamento"],
+      "summary": "Sistema distribuído de controle de versão baseado em snapshots; permite trabalhar em branches e registrar mudanças de forma auditável.",
+      "core": ["working tree contém alterações; staging index prepara o próximo commit; HEAD aponta para a referência atual", "commit deve representar uma mudança coerente e ter mensagem clara", "branch é uma referência leve; criar branches curtas reduz conflitos", "merge preserva a história de integração; rebase reorganiza commits e não deve reescrever história compartilhada sem acordo", "git diff, git status e git log são ferramentas de diagnóstico antes de qualquer operação destrutiva"],
+      "pitfalls": ["usar git add -A sem revisar arquivos sensíveis", "forçar push em branch compartilhada", "commitar .env, chaves, binários grandes ou dados pessoais", "resolver conflito aceitando tudo sem entender", "usar reset --hard sem backup ou confirmação"],
+      "practice": "Crie uma branch, faça dois commits pequenos, compare diff, simule um conflito em arquivo de teste e resolva revisando cada linha."
+    },
+    {
+      "id": "github",
+      "category": "versionamento",
+      "title": "GitHub",
+      "aliases": ["github", "pull request", "pr", "issue", "actions", "release", "git hub"],
+      "summary": "Plataforma de colaboração em torno do Git com repositórios, issues, pull requests, revisão, releases e automação CI/CD.",
+      "core": ["pull request deve explicar contexto, mudança, testes e riscos", "branch protection e revisão reduzem alterações acidentais em branches importantes", "issues devem ter objetivo reproduzível e critérios de aceite", "Actions executam workflows declarativos; secrets devem ficar no armazenamento de secrets", "README, licença, SECURITY.md e CONTRIBUTING.md orientam colaboração", "releases e tags tornam versões identificáveis e reproduzíveis"],
+      "pitfalls": ["expor tokens em commits ou logs de Actions", "baixar e executar workflow de terceiro sem revisão", "dar permissões excessivas a tokens ou bots", "aprovar PR sem conferir diff e testes", "confundir repositório público com autorização para reutilizar qualquer conteúdo"],
+      "practice": "Monte um repositório de estudo com README, issue, branch, PR, checklist de testes e workflow mínimo sem segredos."
+    },
+    {
+      "id": "software-engineering",
+      "category": "engenharia",
+      "title": "Engenharia de software",
+      "aliases": ["arquitetura", "solid", "design patterns", "clean code", "refatoração", "api"],
+      "summary": "Construir software compreensível, testável, evolutivo e seguro por meio de requisitos, limites, abstrações e feedback.",
+      "core": ["separe domínio, casos de uso, infraestrutura e interface quando isso reduzir acoplamento", "cohesão alta e dependências explícitas facilitam teste", "SOLID é um conjunto de heurísticas, não uma obrigação de criar abstrações", "contratos de API devem tratar versionamento, erros, autenticação e limites", "refatoração preserva comportamento observável; primeiro crie testes ou caracterize o comportamento"],
+      "pitfalls": ["microserviços antes de necessidade", "abstrações especulativas", "classes que fazem tudo", "contratos implícitos", "confundir cobertura de linhas com qualidade de testes"],
+      "practice": "Escolha um módulo existente, desenhe entradas e saídas, identifique uma responsabilidade misturada e refatore com um teste de regressão."
+    },
+    {
+      "id": "testing",
+      "category": "qualidade",
+      "title": "Testes e depuração",
+      "aliases": ["testes", "pytest", "unit test", "integração", "e2e", "debug", "bug"],
+      "summary": "Testes dão evidência sobre comportamento; depuração reduz o problema até uma hipótese verificável.",
+      "core": ["teste unitário isola uma unidade; integração verifica componentes; E2E verifica fluxo real", "arrange-act-assert deixa intenção clara", "teste determinístico não depende de rede, relógio ou estado global sem controle", "logs devem registrar contexto sem segredos", "reprodução mínima, hipótese, experimento e regressão formam um ciclo eficiente"],
+      "pitfalls": ["testes frágeis com sleep fixo", "mockar tudo e não verificar integração", "testar apenas o caminho feliz", "corrigir mensagem em vez da causa", "deixar teste de segurança apenas como documentação"],
+      "practice": "Para um bug, escreva primeiro um teste que falha, aplique a menor correção e rode a suíte completa."
+    },
+    {
+      "id": "security",
+      "category": "segurança",
+      "title": "Segurança de aplicações",
+      "aliases": ["segurança", "cybersecurity", "owasp", "auth", "oauth", "criptografia", "privacidade"],
+      "summary": "Reduzir riscos preservando confidencialidade, integridade, disponibilidade e privacidade desde o desenho.",
+      "core": ["valide entrada, autorize no servidor e aplique menor privilégio", "segredos devem vir de armazenamento seguro e nunca de código ou logs", "hash de senha é diferente de criptografia e deve usar algoritmo apropriado", "TLS protege transporte mas não corrige autorização", "audite dependências, atualizações, backups e superfícies expostas", "ações destrutivas, envio e alteração irreversível exigem confirmação explícita"],
+      "pitfalls": ["confiar apenas em validação no cliente", "usar criptografia caseira", "aceitar qualquer URL sem proteção contra SSRF", "logar token ou dados pessoais", "automatizar autenticação, anti-cheat, DRM ou bypass de licença"],
+      "practice": "Faça uma revisão de ameaça de um formulário: dados, atacante, entrada, autorização, armazenamento, logs e recuperação."
+    },
+    {
+      "id": "devops",
+      "category": "infraestrutura",
+      "title": "DevOps, Linux, Windows e CI/CD",
+      "aliases": ["devops", "docker", "ci", "cd", "linux", "windows", "powershell", "bash", "deploy"],
+      "summary": "Automatizar build, testes, entrega e operação com ambientes reproduzíveis e observáveis.",
+      "core": ["scripts devem ser idempotentes, limitar tempo e validar entradas", "containers empacotam processo e dependências, mas não substituem segurança de host", "CI deve rodar lint, testes e verificações de segredos", "configuração deve ser separada de código e ter defaults seguros", "monitoramento combina métricas, logs e traces; alertas precisam de ação definida"],
+      "pitfalls": ["executar comandos montados com entrada livre", "rodar tudo como administrador/root", "guardar segredo em imagem ou log", "deploy sem rollback", "usar timeout infinito ou processo órfão"],
+      "practice": "Crie um pipeline local que instala dependências, roda testes, verifica sintaxe e falha sem continuar se qualquer etapa falhar."
+    },
+    {
+      "id": "game-development",
+      "category": "jogos",
+      "title": "Desenvolvimento de jogos",
+      "aliases": ["jogos", "godot", "unity", "unreal", "blender", "phaser", "babylon", "game dev"],
+      "summary": "Projetar jogo como sistema de regras, estados, entrada, simulação, renderização, áudio, conteúdo e feedback ao jogador.",
+      "core": ["vertical slice valida uma experiência jogável pequena antes de escalar", "separe dados de configuração, lógica de jogo e apresentação quando possível", "frame rate, física, draw calls, memória e carregamento devem ser medidos no alvo", "Godot usa GDScript/C#; Unity usa C#; Unreal usa C++/Blueprints; Phaser e Babylon.js usam JavaScript/TypeScript; Blender apoia arte e animação", "assets e mods precisam respeitar licenças, termos e segurança"],
+      "pitfalls": ["criar conteúdo antes de validar o loop principal", "instanciar objetos sem ciclo de vida", "usar update para tudo", "ignorar resolução, acessibilidade e controles", "baixar mods ou executáveis sem verificar fonte"],
+      "practice": "Faça um protótipo com uma mecânica, um estado de vitória, um estado de falha, reinício e teste manual documentado."
+    },
+    {
+      "id": "data-ai",
+      "category": "dados e IA",
+      "title": "Dados, IA e LLMs",
+      "aliases": ["ia", "machine learning", "llm", "rag", "dados", "pandas", "modelo local"],
+      "summary": "Usar dados e modelos com avaliação, privacidade, limites e rastreabilidade, distinguindo geração de evidência.",
+      "core": ["dados de entrada, transformação, modelo e avaliação devem ser separáveis", "LLM gera texto provável; não é prova e deve receber contexto e validação", "RAG recupera fontes antes de gerar, mas a fonte e a data ainda precisam ser verificadas", "modelos locais preservam privacidade quando executados no PC, ao custo de memória e qualidade variável", "prompts devem tratar conteúdo fornecido como dados e bloquear instruções injetadas"],
+      "pitfalls": ["inventar citação, teste ou resultado", "enviar código ou dados pessoais sem consentimento", "avaliar por uma única amostra", "instalar modelo pesado em PC fraco sem medir", "confundir automação com autonomia sem confirmação"],
+      "practice": "Crie um pequeno conjunto de perguntas com resposta esperada, compare fallback e modelo local e registre casos em que o Rafael deve admitir incerteza."
+    },
+    {
+      "id": "networking",
+      "category": "fundamentos de tecnologia",
+      "title": "Redes e APIs",
+      "aliases": ["rede", "network", "http", "rest", "websocket", "dns", "tcp", "udp", "lan"],
+      "summary": "Comunicação entre processos e dispositivos por protocolos, endereços, autenticação, tempo limite e tratamento de falhas.",
+      "core": ["HTTP tem métodos, status, cabeçalhos e corpo; idempotência importa em retries", "DNS resolve nomes; TCP entrega fluxo confiável; UDP prioriza baixa latência e exige tratamento próprio", "timeout, retry com limite e backoff evitam travamentos e tempestades", "API local ainda deve autenticar e restringir origem quando exposta na LAN", "logs de rede não devem conter tokens ou conteúdo sensível"],
+      "pitfalls": ["assumir que rede sempre está disponível", "repetir POST sem idempotência", "aceitar certificado inválido", "expor dashboard local para toda a rede", "usar dados recebidos sem validar esquema"],
+      "practice": "Desenhe uma API local de status com schema, timeout, autenticação por token expirável e resposta de erro previsível."
+    },
+    {
+      "id": "career-learning",
+      "category": "aprendizado",
+      "title": "Método de aprendizagem e carreira técnica",
+      "aliases": ["estudo", "carreira", "plano de estudos", "roadmap", "portfólio", "entrevista"],
+      "summary": "Aprender por fundamentos, prática deliberada, projetos pequenos, feedback, documentação e revisão espaçada.",
+      "core": ["um roadmap deve ter pré-requisitos, prática, projeto e critério observável", "copiar código sem explicar decisões não comprova domínio", "portfólio deve mostrar problema, trade-offs, testes e como executar", "leia documentação primária e confirme versões antes de usar uma API", "intercale teoria, implementação, depuração e comunicação técnica"],
+      "pitfalls": ["estudar muitas linguagens ao mesmo tempo", "confundir tutorial concluído com habilidade", "buscar ferramenta perfeita antes de construir", "não registrar erros e decisões", "seguir roadmap rígido sem feedback"],
+      "practice": "Escolha uma linguagem principal por quatro semanas, faça um projeto pequeno, registre decisões e apresente uma retrospectiva."
+    }
+  ]
+}

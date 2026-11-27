@@ -1,0 +1,52 @@
+# Project TODO
+
+- [x] Revisar integralmente o código do Rafael v82, incluindo compilação, testes, catálogo e auditorias estáticas.
+- [x] Investigar e corrigir bugs confirmados sem alterar áudio ou microfone.
+- [x] Entregar os principais comandos da Central de Poderes e o resultado da revisão.
+- [x] Extrair e organizar todos os comandos e poderes disponíveis do Rafael em um catálogo completo.
+- [x] Entregar o catálogo completo de comandos e poderes ao usuário.
+- [x] Classificar riscos e viabilidade dos novos poderes sugeridos, preservando o perfil Lite e privacidade.
+- [x] Implementar decisão local, decomposição por primeiros princípios, pesquisa local, hábitos e rotinas de produtividade.
+- [x] Implementar diagnósticos sob demanda de sistema, arquivos, rede, SSD, drivers e integridade.
+- [x] Implementar controles opcionais de Bluetooth, webcam, ergonomia, brilho e foco com confirmação explícita.
+- [x] Atualizar catálogo, comandos naturais, testes e pacote distribuível dos novos poderes.
+- [x] Implementar descoberta isolada, validação e diagnóstico de plugins sem alterar o núcleo.
+- [x] Adicionar ativação persistente, modelo de plugin e comandos em português para gerenciamento.
+- [x] Avaliar recursos opcionais do Gemini Live com fallback seguro e sem alterar áudio ou microfone.
+- [x] Executar testes completos e entregar o pacote do sistema de plugins.
+- [x] Definir uma Sentinela Local opt-in para gatilhos de segurança e sistema, mantendo ações mutáveis sob confirmação.
+- [x] Implementar monitores leves de rede, portas locais, processos, temperatura e área de transferência.
+- [x] Implementar detecção opcional de USB, estado da tela, conector de áudio e mecanismos de recuperação supervisionada.
+- [x] Integrar comandos, alertas e preferências persistentes sem alterar áudio ou microfone.
+- [x] Criar testes, documentação e pacote distribuível da Sentinela Local.
+- [x] Avaliar e implementar, somente por ativação explícita, recursos de áudio e microfone autorizados pelo usuário sem substituir o pipeline PCM estável antes da validação.
+- [x] Revisar integralmente o código, testes, dependências e rotas do Rafael antes da expansão de automações.
+- [x] Adicionar auditoria local de duplicados, relatório de uso/tarefas e protetor de tela minimalista durante inatividade.
+- [x] Adicionar prévia segura de limpeza de caches e análise de processos pesados, com execução somente confirmada.
+- [x] Adicionar alerta de segurança por atividade anômala durante ociosidade e classificador de e-mail opt-in.
+- [x] Integrar comandos, painel, testes, documentação e pacote das automações de inatividade.
+- [x] Diagnosticar e corrigir a falha ao executar o painel ocioso.
+- [x] Corrigir o aviso de metadados inválidos do pywin32 durante a instalação no Windows.
+- [x] Trocar a palavra de ativação principal de Jarvis para Rafael, com alternativa de compatibilidade controlada.
+- [x] Criar testes, atualizar instruções e empacotar a correção sem degradar a escuta de voz.
+- [x] Mapear e implementar interrupção de fala: pausar o áudio do Rafael quando o usuário começar a falar.
+- [x] Adicionar limiar configurável de voz, controle opt-in e retomada manual sem alterar o pipeline PCM.
+- [x] Criar testes de regressão de áudio, documentar e empacotar a interrupção por fala.
+- [x] Revisar o código do Rafael, configurações e testes em busca de regressões e bugs atuais.
+- [x] Diagnosticar o acesso ao áudio reproduzido no PC e definir um modo explícito, privado e leve caso seja viável.
+- [x] Corrigir o fluxo de mídia de jogos para não apresentar cards de texto como arte de personagem.
+- [x] Gerar assets locais utilizáveis de personagem, animação, cenário e partículas para os templates de jogo.
+- [x] Criar testes, documentação e pacote da melhoria de criação visual para jogos.
+- [x] Mapear o fluxo completo de criação de jogos e priorizar capacidades que mantenham o Rafael leve.
+- [x] Adicionar um plano integrado de personagens, NPCs, armas, itens, cenários, animações, partículas e programação de jogo.
+- [x] Criar ferramentas locais de organização, importação por engine e validação de assets sem executar instalações automaticamente.
+- [x] Ampliar testes, revisão de segurança, documentação e pacote da evolução de produção de jogos.
+- [x] Classificar novos gatilhos, automações e integrações por privacidade, segurança, desempenho e necessidade de confirmação.
+- [x] Criar uma habilidade reutilizável de revisão, planejamento e implementação segura de evoluções do Rafael.
+- [x] Adicionar controles locais opt-in para foco, recursos, rede, OCR e notificações, sem captura contínua de teclado, webcam, áudio ou tela.
+- [x] Avaliar e documentar limites para automação web, formulários, e-mail, segurança de processos e ações em segundo plano.
+- [x] Expandir testes, revisão de segurança, documentação e pacote após as capacidades aprovadas.
+- [x] Implementar a etapa A: painéis locais opt-in de recursos, rede, eventos e foco, com OCR somente sob demanda.
+- [x] Validar e empacotar a etapa A sem captura de teclas, webcam, áudio ou tela em segundo plano.
+- [x] Implementar a etapa B: assistência de web, formulários, reuniões e e-mail sempre com prévia e confirmação.
+- [x] Validar e empacotar a etapa B sem submissões, envios ou navegação sensível automáticos.

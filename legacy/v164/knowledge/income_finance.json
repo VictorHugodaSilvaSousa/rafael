@@ -1,0 +1,74 @@
+{
+  "disclaimer": "Não sou consultor financeiro licenciado; isto é análise informativa, não garantia de retorno.",
+  "income": [
+    {
+      "id": "youtube",
+      "title": "YouTube e conteúdo em vídeo",
+      "summary": "Construa uma audiência em um tema específico e combine conteúdo útil com receitas que dependem de elegibilidade, região, políticas e demanda.",
+      "paths": ["publicidade e programa de parceria quando elegível", "patrocínios identificados com transparência", "afiliados com divulgação", "produtos digitais ou serviços próprios", "membros e apoio da comunidade quando disponíveis"],
+      "first_steps": ["escolher um público e uma promessa de conteúdo", "publicar uma série pequena e consistente", "medir retenção, cliques e comentários sem comprar engajamento", "validar uma oferta antes de gastar com equipamentos"],
+      "risks": ["renda irregular e dependência de plataforma", "mudanças de algoritmo e políticas", "direitos autorais e uso indevido de material de terceiros", "confundir visualizações com lucro"],
+      "sources": [{"title": "YouTube — políticas e Programa de Parcerias", "url": "https://support.google.com/youtube/topic/9153642"}]
+    },
+    {
+      "id": "freelancing",
+      "title": "Freelancing e prestação de serviços",
+      "summary": "Venda uma habilidade com escopo, prazo, preço e critérios de aceite claros; a principal variável é a capacidade de entregar valor de forma repetível.",
+      "paths": ["programação e automação", "design, edição e animação", "planilhas e organização de dados", "aulas e mentoria", "suporte técnico e documentação"],
+      "first_steps": ["montar dois ou três exemplos de portfólio", "definir um serviço pequeno e mensurável", "registrar horas, custos e revisões", "usar contrato ou acordo escrito e evitar trabalho especulativo sem limite"],
+      "risks": ["escopo indefinido e calote", "subprecificação e excesso de revisões", "exposição de dados de clientes", "obrigações fiscais e contratuais"],
+      "sources": [{"title": "Sebrae — orientação para pequenos negócios", "url": "https://sebrae.com.br/"}]
+    },
+    {
+      "id": "digital_products",
+      "title": "Produtos digitais e educação",
+      "summary": "Transforme uma necessidade recorrente em material, ferramenta ou aula com suporte e atualização; validar o problema vem antes de produzir em escala.",
+      "paths": ["curso ou oficina", "e-book e material de estudo", "templates e planilhas", "microsoftware ou assinatura", "consultoria especializada"],
+      "first_steps": ["conversar com potenciais usuários", "criar uma versão mínima", "testar clareza, utilidade e suporte", "calcular custo de atendimento, impostos e manutenção"],
+      "risks": ["promessas exageradas", "conteúdo desatualizado", "pirataria e suporte acima da capacidade", "vender uma solução sem validar o problema"],
+      "sources": [{"title": "Sebrae — validação e gestão de negócios", "url": "https://sebrae.com.br/"}]
+    }
+  ],
+  "investments": [
+    {
+      "id": "fixed_income",
+      "title": "Renda fixa",
+      "summary": "Instrumentos de dívida em que a remuneração segue uma regra conhecida, mas ainda existem riscos de crédito, liquidez, mercado, inflação e tributação.",
+      "questions": ["qual é o emissor e a proteção aplicável?", "quando o dinheiro poderá ser resgatado?", "a taxa é prefixada, pós-fixada ou híbrida?", "qual é o retorno líquido após custos e impostos?"],
+      "risks": ["perda de poder de compra", "resgate difícil ou com deságio", "risco do emissor", "taxas e impostos"],
+      "sources": [{"title": "Tesouro Direto", "url": "https://www.tesourodireto.com.br/"}, {"title": "CVM — Portal do Investidor", "url": "https://www.gov.br/investidor/pt-br"}]
+    },
+    {
+      "id": "stocks",
+      "title": "Ações",
+      "summary": "Participações em empresas com retorno incerto e volatilidade; análise deve considerar negócio, preço, governança, diversificação e horizonte.",
+      "questions": ["o que a empresa vende e como gera caixa?", "quais são as dívidas, margens e riscos?", "o preço já embute expectativas muito altas?", "qual é o tamanho máximo dessa posição no plano?"],
+      "risks": ["volatilidade e perda permanente de capital", "concentração", "eventos corporativos e governança", "decisões baseadas apenas em cotação passada"],
+      "sources": [{"title": "B3 — educação financeira", "url": "https://edu.b3.com.br/"}, {"title": "CVM — Portal do Investidor", "url": "https://www.gov.br/investidor/pt-br"}]
+    },
+    {
+      "id": "real_estate_funds",
+      "title": "Fundos imobiliários",
+      "summary": "Veículos negociados em bolsa que investem em imóveis ou recebíveis; rendimentos, cotas e liquidez variam e não são garantidos.",
+      "questions": ["qual é a carteira e a concentração?", "como estão vacância, contratos e indexadores?", "qual é a liquidez e o risco de crédito?", "o preço e o rendimento foram analisados juntos?"],
+      "risks": ["vacância, inadimplência e juros", "liquidez menor em estresse", "concentração por imóvel ou devedor", "rendimento passado não garante o futuro"],
+      "sources": [{"title": "B3 — fundos imobiliários", "url": "https://edu.b3.com.br/w/fiis-fundos-imobiliarios"}, {"title": "CVM — Portal do Investidor", "url": "https://www.gov.br/investidor/pt-br"}]
+    },
+    {
+      "id": "crypto",
+      "title": "Criptoativos",
+      "summary": "Ativos digitais com alta volatilidade, risco tecnológico, regulatório, operacional e de custódia; devem ser tratados como parcela especulativa, não como reserva de emergência.",
+      "questions": ["qual problema o ativo resolve e qual é a fonte primária?", "como funciona a custódia e a recuperação?", "há liquidez suficiente e riscos de fraude?", "quanto posso perder sem comprometer objetivos básicos?"],
+      "risks": ["perda rápida e permanente", "fraudes, golpes e chaves perdidas", "falhas de plataforma e custódia", "regulação e tributação variáveis"],
+      "sources": [{"title": "CVM — criptoativos e alertas ao investidor", "url": "https://www.gov.br/cvm/pt-br/assuntos/consultas-e-audiencias-publicas"}, {"title": "Banco Central — cidadania financeira", "url": "https://www.bcb.gov.br/cidadaniafinanceira"}]
+    },
+    {
+      "id": "real_estate",
+      "title": "Imóveis",
+      "summary": "Imóveis podem gerar aluguel ou valorização, mas exigem capital, manutenção, impostos, diligência documental e aceitação de baixa liquidez.",
+      "questions": ["qual é o custo total de compra, reforma e manutenção?", "a renda líquida cobre vacância e despesas?", "há documentação, zoneamento e riscos jurídicos?", "o objetivo é renda, uso próprio ou valorização?"],
+      "risks": ["baixa liquidez", "vacância e manutenção", "concentração patrimonial", "custos de transação e impostos"],
+      "sources": [{"title": "CVM — Portal do Investidor", "url": "https://www.gov.br/investidor/pt-br"}, {"title": "Banco Central — cidadania financeira", "url": "https://www.bcb.gov.br/cidadaniafinanceira"}]
+    }
+  ]
+}

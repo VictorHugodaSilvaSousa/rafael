@@ -1,0 +1,17 @@
+# Rafael Lite — núcleo para inicialização, texto, voz e HUD.
+# Recursos pesados são instalados sob demanda ou pelo requirements-full.txt.
+PyQt6
+sounddevice>=0.5.5,<0.6
+numpy
+pillow
+psutil
+requests
+google-genai>=2.22.0,<2.23
+# Pesquisa/código/SQL: projetos open source leves
+sqlglot
+ruff
+trafilatura
+vosk
+soundcard==0.4.6
+pyautogui
+pyperclip

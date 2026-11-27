@@ -1,0 +1,8 @@
+# Finais de linha consistentes entre Windows e Linux.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary
+*.db binary
+*.jar binary

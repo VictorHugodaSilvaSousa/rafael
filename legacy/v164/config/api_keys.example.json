@@ -1,0 +1,137 @@
+{
+    "gemini_api_key": "COLE_SUA_CHAVE_GEMINI_AQUI",
+    "live_model": "gemini-3.1-flash-live-preview",
+    "assistant_name": "Rafael",
+    "user_name": "Usuário",
+    "os_system": "windows",
+    "live_voice": "Kore",
+    "speech_pace": "normal",
+    "tts_speed": 0.88,
+    "morning_brief_enabled": false,
+    "llm_provider": "ollama",
+    "llm_url": "http://localhost:11434",
+    "llm_model": "llama3.2:3b",
+    "llm_keep_alive": "30s",
+    "local_code_enabled": true,
+    "performance": {
+        "profile": "auto",
+        "auto_detect": true,
+        "auto_tune": true,
+        "persist_auto_tuning": false,
+        "ultra_lite": false,
+        "essential_mode": true,
+        "metric_interval_ms": 20000,
+        "metric_sample_seconds": 5.0,
+        "metrics_background": false,
+        "animation_interval_ms": 240,
+        "max_background_workers": 2,
+        "camera_fps": 5,
+        "research_max_minutes": 10,
+        "background_workers": {
+            "dashboard": false,
+            "resource_monitor": false,
+            "light_automations": false,
+            "topic_monitor": false,
+            "proactive": false
+        }
+    },
+    "face_recognition_enabled": true,
+    "finance_read_only": true,
+    "mqtt": {
+        "enabled": false,
+        "host": "",
+        "port": 1883,
+        "topic": "homeassistant/rafael/event",
+        "username": "",
+        "password": ""
+    },
+    "email": {
+        "enabled": false,
+        "host": "imap.example.com",
+        "port": 993,
+        "ssl": true,
+        "username": "",
+        "password": "",
+        "mailbox": "INBOX",
+        "max_unread": 5
+    },
+    "morning_work_urls": [
+        "https://calendar.google.com/",
+        "https://mail.google.com/"
+    ],
+    "weather_city": "",
+    "calendar_ics_path": "",
+    "home_assistant_http": {
+        "url": "http://192.168.1.10:8123",
+        "token": ""
+    },
+    "telegram": {
+        "bot_token": "",
+        "chat_id": ""
+    },
+    "proximity": {
+        "bluetooth_address": "",
+        "auto_lock_enabled": false
+    },
+    "bluetooth": {
+        "enabled": false,
+        "allowed_addresses": []
+    },
+    "price_monitor": {
+        "enabled": false,
+        "check_interval_minutes": 60
+    },
+    "nightly_sweep": {
+        "enabled": false,
+        "run_time": "03:00",
+        "git_pull": false,
+        "git_push": false,
+        "backup_enabled": false
+    },
+    "feedback_sound": {
+        "enabled": false
+    },
+    "power_monitor": {
+        "enabled": false,
+        "interval_seconds": 30,
+        "critical_minutes": 10
+    },
+    "session_continuity": {
+        "enabled": false,
+        "max_recent_files": 20,
+        "max_history_entries": 100,
+        "local_only": true
+    },
+    "audio_routing": {
+        "enabled": false,
+        "room_map": {}
+    },
+    "correios": {
+        "enabled": false,
+        "api_url": "",
+        "token": "",
+        "poll_interval_minutes": 15,
+        "official_tracking_url": "https://rastreamento.correios.com.br/app/index.php"
+    },
+    "live_context": {
+        "enabled": false,
+        "retention_seconds": 300,
+        "local_only": true
+    },
+    "speech_coach": {
+        "enabled": false,
+        "recording_enabled": false,
+        "local_only": true
+    },
+    "debate_simulator": {
+        "enabled": true,
+        "local_only": true
+    },
+    "microphone_device": "",
+    "fast_voice_mode": true,
+    "fast_voice_silence_ms": 500,
+    "fast_voice_prefix_ms": 30,
+    "fast_voice_max_output_tokens": 8192,
+    "github_token": "",
+    "wake_word": {"enabled": true, "required": false, "word": "rafael", "language": "pt", "awake_seconds": 25, "min_confidence": 0.65}
+}

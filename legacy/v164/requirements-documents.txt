@@ -1,0 +1,11 @@
+# Leitura/conversão de documentos opcional
+openpyxl
+odfpy
+pypdf>=6.21.4
+pandas
+pdfplumber
+python-docx
+python-pptx
+reportlab
+rarfile
+youtube-transcript-api

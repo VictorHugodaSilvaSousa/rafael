@@ -1,0 +1,5 @@
+# Dependência opcional para eventos nativos da Sentinela no Windows.
+# Instale somente quando desejar monitorar USB, tela/energia e eventos de área de transferência.
+pywin32>=306
+
+schedule

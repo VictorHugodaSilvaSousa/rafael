@@ -1,0 +1,296 @@
+                    await asyncio.sleep(0.1)
+                if self.session:
+                    await self._send_live_text(text)
+                    self.ui.write_log(f"[Web]: {text}")
+                else:
+                    print(f"[Dashboard] Dropped command (no session): {text}")
+            except asyncio.TimeoutError:
+                pass
+            except Exception as e:
+                print(f"[Dashboard] Command error: {e}")
+                await asyncio.sleep(0.5)
+
+    # ── main loop ───────────────────────────────────────────────────────────
+
+    async def run(self):
+        self._loop = asyncio.get_event_loop()
+        # Read performance switches once per process launch; the JSON cache avoids
+        # repeated disk parsing while keeping changes available after a restart.
+        self._runtime_options = _runtime_options()
+
+        # The live microphone/audio session is Gemini-based in this version.
+        # Do not reconnect forever when the user intentionally configured a
+        # local text backend without a Gemini key.
+        if not _get_api_key():
+            diagnostics = _key_diagnostics()
+            message = (
+                "SYS: Gemini Live indisponível porque nenhuma chave utilizável foi encontrada. "
+                f"Config: {diagnostics['config_path']} | "
+                f"arquivo={diagnostics['file_key_present']} | "
+                f"ambiente={diagnostics['environment_key_present']}"
+            )
+            print(f"[STARTUP] {message}")
+            self.ui.write_log(message)
+            self.ui.set_state("SLEEPING")
+            await _keep_local_loop()
+            return
+
+        # The remote dashboard is opt-in. Constructing it eagerly loads FastAPI,
+        # HTML assets, queues and crypto helpers, which is unnecessary for local use.
+        if self._runtime_options.get("dashboard"):
+            try:
+                from dashboard.server import DashboardServer
+
+                self._dashboard = DashboardServer()
+
+                self._dashboard.set_connect_callback(self._on_phone_connected)
+                self._dashboard.set_notification_callback(self._on_phone_notification)
+                self._dashboard.set_panic_callback(self._on_remote_panic)
+                self._dashboard.set_upload_callback(self._process_received_student_file)
+
+                asyncio.create_task(self._dashboard.serve())
+                # Runs for the whole lifetime, not just inside an active session
+                asyncio.create_task(self._process_dashboard_commands())
+            except Exception as e:
+                print(f"[Dashboard] Disabled: {e}")
+                self._dashboard = None
+        else:
+            self._dashboard = None
+
+        minimal_live_fallback = False
+        self._live_restart_reason = ""
+        self._conn_backoff = 3
+        while True:
+            try:
+                print("[JARVIS] Connecting...")
+                self.ui.set_state("THINKING")
+                config = self._build_config(minimal_transport=minimal_live_fallback)
+
+                # Fresh client on every reconnect — avoids stale HTTP session state
+                api_key = _get_api_key()
+                if not api_key:
+                    self.ui.write_log(
+                        "SYS: chave Gemini ausente; mantendo o modo texto local disponível."
+                    )
+                    self.ui.set_state("SLEEPING")
+                    await _keep_local_loop()
+                    return
+                _ensure_gemini()
+                try:
+                    import google.genai as _genai_pkg
+                    sdk_version = str(getattr(_genai_pkg, "__version__", "unknown"))
+                    self.ui.write_log(f"SYS: Gemini SDK {sdk_version}; Live model {_get_live_model()}")
+                    if sdk_version != "unknown":
+                        from packaging.version import Version
+                        if Version(sdk_version) < Version("2.18.1"):
+                            self.ui.write_log(
+                                "ERR: google-genai antigo para esta versão do Live. "
+                                "Atualize para google-genai>=2.18.1,<2.19 e reinicie o Rafael."
+                            )
+                            self.ui.set_state("SLEEPING")
+                            await _keep_local_loop()
+                            return
+                except Exception:
+                    pass
+                client = genai.Client(
+                    api_key=api_key,
+                    http_options={"api_version": "v1beta"}
+                )
+
+                async with (
+                    client.aio.live.connect(model=_get_live_model(), config=config) as session,
+                    asyncio.TaskGroup() as tg,
+                ):
+                    self.session          = session
+                    self._live_compat_mode = bool(minimal_live_fallback)
+                    self._live_transport_state = "connected"
+                    self._live_restart_reason = ""
+                    self.audio_in_queue   = asyncio.Queue(maxsize=PLAYBACK_QUEUE_MAX)
+                    self.out_queue        = None  # legacy compatibility; mic uses lock-free-ish ring below
+                    with self._system_audio_buffer_lock:
+                        self._system_audio_buffer.clear()
+                    self._turn_done_event = asyncio.Event()
+                    self._mic_ready_event = asyncio.Event()
+                    with self._mic_ring_lock:
+                        self._mic_ring.clear()
+                    self._mic_input_overflows = 0
+                    self._session_stop_event = asyncio.Event()
+                    # Reset transient state that must not carry over from a previous session
+                    self._pending_vision       = None
+                    self._vision_cam_active    = False
+                    self._vision_close_pending = False
+                    self._vision_busy          = False
+                    self._vision_last_time     = 0.0
+                    self._interrupted          = False
+
+                    print("[JARVIS] Connected.")
+                    self.ui.set_state("LISTENING")
+                    if minimal_live_fallback:
+                        self.ui.write_log("SYS: JARVIS online em modo Live compatível; ferramentas e opções opcionais estão desligadas nesta sessão.")
+                    else:
+                        self.ui.write_log("SYS: JARVIS online.")
+
+                    if self._dashboard:
+                        await self._dashboard.broadcast({"type": "status", "state": "active"})
+
+                    tg.create_task(self._send_realtime())
+                    tg.create_task(self._listen_audio())
+                    tg.create_task(self._receive_audio())
+                    tg.create_task(self._play_audio())
+                                        # Only the audio/session workers are baseline. All polling,
+                    # remote dashboard and proactive work is opt-in to keep Lite idle.
+                    if self._runtime_options.get("resource_monitor"):
+                        tg.create_task(self._run_system_monitor())
+                    if self._runtime_options.get("topic_monitor"):
+                        tg.create_task(self._run_background_monitor())
+                    if self._runtime_options.get("light_automations"):
+                        tg.create_task(self._run_light_automations())
+                    if self._runtime_options.get("proactive"):
+                        tg.create_task(self._run_proactive_mode())
+
+                    if self._dashboard:
+                        tg.create_task(self._relay_phone_audio())
+
+                    # Morning briefing — fires once per process launch (if enabled)
+                    if (
+                        not self._briefing_sent
+                        and get_brief_enabled()
+                        and not self._runtime_options.get("essential_mode", True)
+                    ):
+                        self._briefing_sent = True
+                        tg.create_task(self._send_startup_briefing())
+
+            except KeyboardInterrupt:
+                raise
+            except SystemExit:
+                raise
+            except BaseException as e:
+                # Catches both Exception and BaseExceptionGroup (Python 3.11+
+                # TaskGroup raises BaseExceptionGroup when tasks are cancelled
+                # externally, which `except Exception` would miss, letting the
+                # exception escape the while-loop and causing asyncio.run() to
+                # start shutdown — resulting in "executor after shutdown" errors).
+                err_str = _flatten_exception_text(e)
+                print(f"[JARVIS] Error ({type(e).__name__}): {e}")
+                traceback.print_exc()
+
+                # Live API policy/support rejection: retrying cannot fix it and
+                # leaves the UI stuck in INITIALISING. Stop the session and give
+                # an actionable diagnosis instead of hammering the endpoint.
+                if _is_terminal_live_error(err_str):
+                    self._live_transport_state = "unavailable"
+                    self._pending_vision = None
+                    self._vision_busy = False
+                    self._vision_cam_active = False
+                    self._vision_close_pending = False
+                    message = (
+                        "ERR: Gemini Live recusou a sessão (código 1008). "
+                        f"O Rafael tentou o modelo {_get_live_model()}. "
+                        "Verifique se a Gemini API está habilitada, se a chave "
+                        "tem acesso ao Live API e se o faturamento/região do projeto "
+                        "permitem esse modelo. A voz foi pausada para evitar "
+                        "reconexão infinita. O modo local de texto continua seguro; "
+                        "não cole sua chave no chat."
+                    )
+                    print(f"[STARTUP] {message}")
+                    self.ui.write_log(message)
+                    self.ui.set_state("SLEEPING")
+                    await _keep_local_loop()
+                    return
+
+                # Invalid Live frame/config — do not prompt for a new key or
+                # reconnect forever. The default setup is intentionally minimal;
+                # this branch leaves local text available for diagnosis.
+                if _is_invalid_live_payload_error(err_str):
+                    if not minimal_live_fallback:
+                        minimal_live_fallback = True
+                        message = (
+                            "SYS: Gemini Live rejeitou o primeiro payload (1007). "
+                            "Vou tentar uma única sessão de compatibilidade sem ferramentas, "
+                            "transcrições ou retomada; o áudio PCM não será alterado."
+                        )
+                        print(f"[STARTUP] {message}")
+                        self.ui.write_log(message)
+                        await asyncio.sleep(0.5)
+                        continue
+                    message = (
+                        "ERR: Gemini Live rejeitou também o payload mínimo (código 1007). "
+                        "A voz foi pausada para evitar reconexão infinita. "
+                        "O modo local de texto continua disponível. "
+                        "Verifique o modelo Live, a versão do SDK e o acesso da chave."
+                    )
+                    self.ui.write_log(message)
+                    self.ui.set_state("SLEEPING")
+                    await _keep_local_loop()
+                    return
+
+                # Invalid API key — stop hammering the API, prompt re-configuration
+                if "API key not valid" in err_str or "API_KEY_INVALID" in err_str:
+                    self.ui.write_log("ERR: API key invalid — please re-enter your key.")
+                    self.ui.set_state("SLEEPING")
+                    self.ui.prompt_reconfig()
+                    while not self.ui._win._ready:
+                        await asyncio.sleep(1)
+                    print("[JARVIS] New API key saved — reconnecting...")
+                    _conn_backoff = 3
+                    continue
+
+                # Network / timeout errors — log clearly and back off
+                is_net_err = any(k in err_str for k in (
+                    "TimeoutError", "timed out", "getaddrinfo", "CancelledError",
+                    "ConnectionRefusedError", "OSError", "Cannot connect",
+                    "1011", "keepalive ping timeout", "ping timeout",
+                    "no close frame received",
+                ))
+                if is_net_err:
+                    _conn_backoff = min(getattr(self, "_conn_backoff", 3) * 2, 60)
+                    self._conn_backoff = _conn_backoff
+                    self.ui.write_log(
+                        f"NET: Bağlantı kurulamadı — {_conn_backoff}s sonra tekrar deneniyor. "
+                        "(VPN gerekiyor olabilir)"
+                    )
+                else:
+                    self._conn_backoff = 3
+            finally:
+                self.session = None
+                self._live_compat_mode = False
+                self._live_transport_state = "offline"
+                self._session_stop_event = None
+                self._pending_vision = None
+                self._vision_busy = False
+                self._vision_cam_active = False
+                self._vision_close_pending = False
+                # Only save if there was a real conversation (≥3 turns)
+                if len(self._session_log) >= 3:
+                    asyncio.create_task(self._save_session_summary())
+
+            self.set_speaking(False)
+            self.ui.set_state("SLEEPING")
+
+            if self._dashboard:
+                await self._dashboard.broadcast({"type": "status", "state": "sleeping"})
+
+            # Back off more aggressively for server-side internal errors and quota
+            # exhaustion so reconnecting does not create a tight loop.
+            _restart_reason = getattr(self, "_live_restart_reason", "") or ""
+            _reason_lower = _restart_reason.lower()
+            if "resource has been exhausted" in _reason_lower or "quota" in _reason_lower:
+                self._conn_backoff = max(getattr(self, "_conn_backoff", 3), 30)
+            elif "1011" in _reason_lower or "keepalive ping timeout" in _reason_lower:
+                self._conn_backoff = max(getattr(self, "_conn_backoff", 3), 8)
+            delay = getattr(self, "_conn_backoff", 3)
+            print(f"[JARVIS] Reconnecting in {delay}s...")
+            await asyncio.sleep(delay)
+
+def main():
+    ui = JarvisUI("face.png")
+
+    def runner():
+        ui.wait_for_api_key()
+        jarvis = JarvisLive(ui)
+        try:
+            # Música de inicialização desativada para manter o caminho de voz
+            # exclusivo e reduzir CPU/RAM no perfil Lite. O comando manual
+            # startup_music continua disponível caso o usuário queira ativá-lo.
+            asyncio.run(jarvis.run())
+        except KeyboardInterrupt:
